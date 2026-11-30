@@ -8,7 +8,10 @@ export class TripController {
 
   public async publishTrip(req: Request, res: Response) {
     try {
-      const driver_id = Number(req.body.driver_id);
+      const driver_id = req.user?.id;
+      if (!driver_id) {
+        return res.status(401).json({ message: "Usuario no autenticado" });
+      }
 
       const user = await tripService.verifyDriverStatus(driver_id);
       if (!user || !user.is_driver) {
@@ -24,8 +27,11 @@ export class TripController {
         });
       }
 
-      req.body.vehicle_id = vehicle.id;
-      await tripService.create(req.body);
+      await tripService.create({
+        ...req.body,
+        driver_id,
+        vehicle_id: vehicle.id,
+      });
 
       res.status(201).json({ message: "Viaje publicado exitosamente" });
     } catch (error) {

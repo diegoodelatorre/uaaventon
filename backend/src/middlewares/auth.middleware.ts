@@ -22,8 +22,14 @@ export const verifyToken = (
       .json({ message: "Acceso denegado: Token no proporcionado." });
   }
 
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    return res
+      .status(500)
+      .json({ message: "Error de configuración del servidor (JWT_SECRET)." });
+  }
+
   try {
-    const secret = process.env.JWT_SECRET || "uaaventon_dev_secret_key";
     const decoded = jwt.verify(token, secret) as JwtUserPayload;
     req.user = decoded;
     next();

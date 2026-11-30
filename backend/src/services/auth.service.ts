@@ -24,7 +24,11 @@ export class AuthService {
       is_driver: Boolean(user.is_driver),
     };
 
-    const secret = process.env.JWT_SECRET || "uaaventon_dev_secret_key";
+    const secret = process.env.JWT_SECRET;
+    if (!secret) {
+      throw new Error("JWT_SECRET no está definido en las variables de entorno");
+    }
+
     const token = jwt.sign(payload, secret, { expiresIn: "24h" });
 
     return {
