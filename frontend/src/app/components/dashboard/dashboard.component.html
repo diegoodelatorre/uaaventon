@@ -1,67 +1,96 @@
-<div class="min-h-screen bg-[#F4F8FC] p-6 sm:p-8 font-['Inter',sans-serif]">
-  <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-sm p-6 sm:p-8 border border-slate-200/80">
-    
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-100 pb-5 mb-8">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 bg-[#00468C] text-white rounded-xl flex items-center justify-center text-base shadow-sm">
-          <i class="fa-solid fa-route"></i>
+<div class="min-h-screen bg-[#F8FAFC] flex flex-col font-['Inter',sans-serif] pb-20 md:pb-12">
+
+  <app-navbar />
+
+  <main class="max-w-5xl mx-auto w-full px-4 sm:px-6 pt-8">
+    <div class="bg-white rounded-2xl shadow-sm p-6 sm:p-8 border border-slate-200/80">
+      
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-8 border-b border-slate-100">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-[#0052A5] block mb-1">
+            PANEL PRINCIPAL
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            ¡Bienvenido a UAAventón!
+          </h1>
+          <p class="text-sm text-slate-500 mt-1">
+            Selecciona una opción para gestionar tus viajes.
+          </p>
         </div>
-        <h1 class="text-2xl font-extrabold text-slate-900">
-          Panel de UAA<span class="text-[#0052A5]">ventón</span>
-        </h1>
+
+        @if (isDriver) {
+          <div class="px-4 py-2 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold rounded-full inline-flex items-center gap-2 self-start sm:self-center">
+            <i class="fa-solid fa-car"></i> Modo Conductor Activado
+          </div>
+        } @else {
+          <div class="px-4 py-2 bg-blue-50 border border-blue-200 text-[#00468C] text-xs font-bold rounded-full inline-flex items-center gap-2 self-start sm:self-center">
+            <i class="fa-solid fa-user"></i> Modo Pasajero Activado
+          </div>
+        }
       </div>
 
-      <button 
-        (click)="logout()"
-        class="bg-red-50 hover:bg-red-100 text-red-600 font-semibold text-sm py-2.5 px-4 rounded-xl transition-colors flex items-center gap-2"
-      >
-        <i class="fa-solid fa-right-from-bracket"></i>
-        <span>Cerrar Sesión</span>
-      </button>
-    </div>
-
-    <div class="text-center py-4 mb-8">
-      <h2 class="text-xl font-bold text-slate-800">¡Bienvenido al sistema!</h2>
-      <p class="text-sm text-slate-500 mt-1">Tu sesión está activa y protegida.</p>
-      
-      @if (isDriver) {
-        <div class="mt-4 px-4 py-2 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold rounded-full inline-flex items-center gap-2">
-          <i class="fa-solid fa-car"></i> Modo Conductor Activado
-        </div>
-      } @else {
-        <div class="mt-4 px-4 py-2 bg-blue-50 border border-blue-200 text-[#00468C] text-xs font-bold rounded-full inline-flex items-center gap-2">
-          <i class="fa-solid fa-user"></i> Modo Pasajero Activado
+      @if (!isDriver) {
+        <div class="bg-[#F4F8FC] border border-blue-100 rounded-2xl p-4 sm:p-5 flex items-start sm:items-center gap-4 mb-8">
+          <div class="w-11 h-11 rounded-xl bg-white text-[#00468C] shadow-sm flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-circle-info"></i>
+          </div>
+          <div>
+            <strong class="text-sm font-bold text-slate-900 block mb-0.5">¿Quieres ofrecer aventones?</strong>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Para publicar un viaje primero debes registrar tu vehículo y licencia de conducir en la sección <strong>Mis vehículos</strong>.
+            </p>
+          </div>
         </div>
       }
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <a
+          routerLink="/vehicle-register"
+          class="p-6 bg-[#F8FAFC] hover:bg-blue-50/60 border border-slate-200/80 hover:border-[#0052A5]/40 rounded-2xl transition-all flex items-center gap-4"
+        >
+          <div class="w-12 h-12 rounded-xl bg-white text-[#00468C] shadow-xs flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-car-side"></i>
+          </div>
+          <div>
+            <strong class="block text-sm font-bold text-slate-900">
+              {{ isDriver ? 'Mis vehículos' : 'Activar perfil de conductor' }}
+            </strong>
+            <span class="text-xs text-slate-500">
+              {{ isDriver ? 'Administra o agrega otro automóvil' : 'Registra tu auto y licencia para empezar a manejar' }}
+            </span>
+          </div>
+        </a>
+
+        @if (isDriver) {
+          <a
+            routerLink="/publish-trip"
+            class="p-6 bg-[#F8FAFC] hover:bg-blue-50/60 border border-slate-200/80 hover:border-[#0052A5]/40 rounded-2xl transition-all flex items-center gap-4"
+          >
+            <div class="w-12 h-12 rounded-xl bg-[#00468C] text-white shadow-xs flex items-center justify-center text-lg shrink-0">
+              <i class="fa-solid fa-paper-plane"></i>
+            </div>
+            <div>
+              <strong class="block text-sm font-bold text-slate-900">Publicar viaje</strong>
+              <span class="text-xs text-slate-500">Comparte tu ruta con otros estudiantes UAA</span>
+            </div>
+          </a>
+        } @else {
+          <a
+            routerLink="/vehicle-register"
+            class="p-6 bg-slate-50/80 border border-dashed border-slate-300 rounded-2xl flex items-center gap-4 opacity-80 hover:opacity-100 transition-opacity"
+          >
+            <div class="w-12 h-12 rounded-xl bg-slate-200 text-slate-500 flex items-center justify-center text-lg shrink-0">
+              <i class="fa-solid fa-lock"></i>
+            </div>
+            <div>
+              <strong class="block text-sm font-bold text-slate-700">Publicar viaje</strong>
+              <span class="text-xs text-slate-500">Requiere registrar un vehículo primero</span>
+            </div>
+          </a>
+        }
+      </div>
+
     </div>
+  </main>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      <a 
-        routerLink="/vehicle-register"
-        class="p-5 bg-[#F8FAFC] hover:bg-blue-50/60 border border-slate-200/80 hover:border-[#0052A5]/40 rounded-2xl transition-all flex items-center gap-4"
-      >
-        <div class="w-12 h-12 rounded-xl bg-white text-[#00468C] shadow-xs flex items-center justify-center text-lg shrink-0">
-          <i class="fa-solid fa-car-side"></i>
-        </div>
-        <div>
-          <strong class="block text-sm font-bold text-slate-900">Mis vehículos</strong>
-          <span class="text-xs text-slate-500">Registra tu auto y activa tu perfil de conductor</span>
-        </div>
-      </a>
-
-      <a 
-        routerLink="/publish-trip"
-        class="p-5 bg-[#F8FAFC] hover:bg-blue-50/60 border border-slate-200/80 hover:border-[#0052A5]/40 rounded-2xl transition-all flex items-center gap-4"
-      >
-        <div class="w-12 h-12 rounded-xl bg-[#00468C] text-white shadow-xs flex items-center justify-center text-lg shrink-0">
-          <i class="fa-solid fa-paper-plane"></i>
-        </div>
-        <div>
-          <strong class="block text-sm font-bold text-slate-900">Publicar viaje</strong>
-          <span class="text-xs text-slate-500">Comparte tu ruta con otros estudiantes UAA</span>
-        </div>
-      </a>
-    </div>
-
-  </div>
 </div>

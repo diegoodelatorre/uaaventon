@@ -5,11 +5,12 @@ import { RouterLink } from '@angular/router';
 import { VehicleService } from '../../services/vehicle.service';
 import { VehicleRequest } from '../../models/vehicle.model';
 import { AuthResponse } from '../../models/user.model';
+import { NavbarComponent } from '../../shared/navbar/navbar.component';
 
 @Component({
   selector: 'app-vehicle-register',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, NavbarComponent],
   templateUrl: './vehicle-register.component.html'
 })
 export class VehicleRegisterComponent {
