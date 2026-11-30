@@ -2,19 +2,8 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { RegisterRequest } from '../models/user.model';
+import { RegisterRequest, LoginRequest, AuthResponse } from '../models/user.model';
 import { ApiResponse } from '../models/api-response.model';
-
-export interface UserPayload {
-  id: number;
-  uaa_email: string;
-  is_driver: boolean;
-}
-
-export interface AuthResponse extends ApiResponse {
-  token?: string;
-  user?: UserPayload;
-}
 
 @Injectable({
   providedIn: 'root'
@@ -28,14 +17,18 @@ export class AuthService {
     return this.http.post<ApiResponse>(`${this.apiUrl}/register`, userData);
   }
 
-  login(credentials: { uaa_email: string; password: string }): Observable<AuthResponse> {
+  login(credentials: LoginRequest): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.apiUrl}/login`, credentials).pipe(
       tap((response) => {
         if (response.token) {
-          localStorage.setItem(this.TOKEN_KEY, response.token);
+          this.setToken(response.token);
         }
       })
     );
+  }
+
+  setToken(token: string): void {
+    localStorage.setItem(this.TOKEN_KEY, token);
   }
 
   getToken(): string | null {

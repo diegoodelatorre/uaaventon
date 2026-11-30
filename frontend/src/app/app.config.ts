@@ -8,7 +8,6 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
-    // Regla Arquitectónica: Registramos HttpClient inyectando nuestro interceptor
     provideHttpClient(withInterceptors([authInterceptor])) 
   ]
 };
