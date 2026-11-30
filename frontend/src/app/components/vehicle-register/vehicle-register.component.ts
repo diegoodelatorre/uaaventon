@@ -4,7 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { VehicleService } from '../../services/vehicle.service';
 import { VehicleRequest } from '../../models/vehicle.model';
-import { ApiResponse } from '../../models/api-response.model';
+import { AuthResponse } from '../../models/user.model';
 
 @Component({
   selector: 'app-vehicle-register',
@@ -20,7 +20,6 @@ export class VehicleRegisterComponent {
   errorMessage = '';
 
   vehicleForm = this.fb.group({
-    user_id: [1],
     make: ['', Validators.required],
     model: ['', Validators.required],
     year: [new Date().getFullYear(), [Validators.required, Validators.min(1990), Validators.max(new Date().getFullYear() + 1)]],
@@ -34,10 +33,10 @@ export class VehicleRegisterComponent {
     if (this.vehicleForm.valid) {
       const payload: VehicleRequest = this.vehicleForm.getRawValue();
       this.vehicleService.registerVehicle(payload).subscribe({
-        next: (res: ApiResponse) => {
+        next: (res: AuthResponse) => {
           this.successMessage = res.message || 'Tu vehículo ha sido registrado.';
           this.errorMessage = '';
-          this.vehicleForm.reset({ user_id: 1, year: new Date().getFullYear(), terms_accepted: false });
+          this.vehicleForm.reset({ year: new Date().getFullYear(), terms_accepted: false });
         },
         error: (err: HttpErrorResponse) => {
           this.errorMessage = err.error?.message || 'Error al registrar vehículo.';

@@ -8,7 +8,16 @@ export class VehicleController {
 
   public async registerVehicle(req: Request, res: Response) {
     try {
-      await vehicleService.registerVehicleAndUpgradeUser(req.body);
+      const userId = req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Usuario no autenticado" });
+      }
+
+      await vehicleService.registerVehicleAndUpgradeUser({
+        ...req.body,
+        user_id: userId,
+      });
+
       res.status(201).json({
         message: "Vehículo registrado y perfil actualizado a conductor",
       });

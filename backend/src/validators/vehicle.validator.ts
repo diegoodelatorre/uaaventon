@@ -1,7 +1,6 @@
 import { body } from "express-validator";
 
 export const registerVehicleValidator = [
-  body("user_id").isInt().withMessage("El ID del usuario es obligatorio"),
   body("make").notEmpty().withMessage("La marca es obligatoria"),
   body("model").notEmpty().withMessage("El modelo es obligatorio"),
   body("year")

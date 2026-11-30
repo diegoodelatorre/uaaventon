@@ -1,5 +1,4 @@
 export interface VehicleRequest {
-  user_id: number;
   make: string;
   model: string;
   year: number;

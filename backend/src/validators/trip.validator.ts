@@ -1,7 +1,6 @@
 import { body } from "express-validator";
 
 export const publishTripValidator = [
-  body("driver_id").isInt().withMessage("El ID del conductor es obligatorio"),
   body("origin_point")
     .notEmpty()
     .withMessage("El punto de origen es obligatorio"),

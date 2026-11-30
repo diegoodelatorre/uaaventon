@@ -1,11 +1,17 @@
 import { Routes } from '@angular/router';
+import { LoginComponent } from './components/login/login.component';
 import { RegisterComponent } from './components/register/register.component';
+import { DashboardComponent } from './components/dashboard/dashboard.component';
 import { VehicleRegisterComponent } from './components/vehicle-register/vehicle-register.component';
 import { PublishTripComponent } from './components/publish-trip/publish-trip.component';
+import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
+  { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
-  { path: 'vehicle-register', component: VehicleRegisterComponent },
-  { path: 'publish-trip', component: PublishTripComponent },
-  { path: '', redirectTo: '/register', pathMatch: 'full' }
+  { path: 'dashboard', component: DashboardComponent, canActivate: [authGuard] },
+  { path: 'vehicle-register', component: VehicleRegisterComponent, canActivate: [authGuard] },
+  { path: 'publish-trip', component: PublishTripComponent, canActivate: [authGuard] },
+  { path: '', redirectTo: '/login', pathMatch: 'full' },
+  { path: '**', redirectTo: '/login' }
 ];

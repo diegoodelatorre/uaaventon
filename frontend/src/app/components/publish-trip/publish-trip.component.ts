@@ -20,7 +20,6 @@ export class PublishTripComponent {
   errorMessage = '';
 
   tripForm = this.fb.group({
-    driver_id: [1],
     origin_point: ['', Validators.required],
     destination_point: ['', Validators.required],
     total_seats: [3, [Validators.required, Validators.min(1), Validators.max(8)]],
@@ -35,7 +34,7 @@ export class PublishTripComponent {
         next: (res: ApiResponse) => {
           this.successMessage = res.message || 'Tu viaje ha sido publicado';
           this.errorMessage = '';
-          this.tripForm.reset({ driver_id: 1, total_seats: 3, price_per_seat: 35 });
+          this.tripForm.reset({ total_seats: 3, price_per_seat: 35 });
         },
         error: (err: HttpErrorResponse) => {
           this.errorMessage = err.error?.message || 'Error al publicar el viaje.';
