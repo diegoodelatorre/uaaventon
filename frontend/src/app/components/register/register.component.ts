@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { NonNullableFormBuilder, Validators, ReactiveFormsModule, AbstractControl, ValidationErrors } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { ApiResponse } from '../../models/api-response.model';
 
@@ -14,6 +14,7 @@ import { ApiResponse } from '../../models/api-response.model';
 export class RegisterComponent {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
 
   successMessage = '';
   errorMessage = '';
@@ -37,9 +38,13 @@ export class RegisterComponent {
     if (this.registerForm.valid) {
       this.authService.register(this.registerForm.getRawValue()).subscribe({
         next: (res: ApiResponse) => {
-          this.successMessage = res.message || 'Registro exitoso.';
+          this.successMessage = res.message || 'Registro exitoso. Redirigiendo al inicio de sesión...';
           this.errorMessage = '';
           this.registerForm.reset();
+
+          setTimeout(() => {
+            this.router.navigate(['/login']);
+          }, 1500);
         },
         error: (err: HttpErrorResponse) => {
           this.errorMessage = err.error?.message || 'Error en el registro.';
