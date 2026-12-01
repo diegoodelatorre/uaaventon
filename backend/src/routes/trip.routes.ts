@@ -10,6 +10,10 @@ export class TripRoutes {
   static get router(): Router {
     const router = Router();
 
+    router.get("/", verifyToken, tripController.searchTrips);
+
+    router.get("/:id", verifyToken, tripController.getTripById);
+
     router.post(
       "/",
       verifyToken,
