@@ -30,7 +30,7 @@ export class BookingService {
       ) {
         throw new BookingError(
           400,
-          "Este viaje ya no esta disponible para reservas"
+          "Este viaje ya no está disponible para reservas"
         );
       }
 
@@ -42,7 +42,7 @@ export class BookingService {
       }
 
       if (trip.available_seats <= 0) {
-        throw new BookingError(409, "Viaje lleno, no hay asientos disponibles");
+        throw new BookingError(409, "Viaje lleno: ya no hay asientos disponibles");
       }
 
       const existingBooking = await TripPassenger.findOne({
