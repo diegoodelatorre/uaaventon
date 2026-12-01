@@ -1,0 +1,19 @@
+import { Routes } from '@angular/router';
+import { HomeComponent } from './components/home/home.component';
+import { LoginComponent } from './components/login/login.component';
+import { RegisterComponent } from './components/register/register.component';
+import { DashboardComponent } from './components/dashboard/dashboard.component';
+import { VehicleRegisterComponent } from './components/vehicle-register/vehicle-register.component';
+import { PublishTripComponent } from './components/publish-trip/publish-trip.component';
+import { authGuard } from './guards/auth.guard';
+import { guestGuard } from './guards/guest.guard';
+
+export const routes: Routes = [
+  { path: '', component: HomeComponent, pathMatch: 'full' },
+  { path: 'login', component: LoginComponent, canActivate: [guestGuard] },
+  { path: 'register', component: RegisterComponent, canActivate: [guestGuard] },
+  { path: 'dashboard', component: DashboardComponent, canActivate: [authGuard] },
+  { path: 'vehicle-register', component: VehicleRegisterComponent, canActivate: [authGuard] },
+  { path: 'publish-trip', component: PublishTripComponent, canActivate: [authGuard] },
+  { path: '**', redirectTo: '' }
+];
