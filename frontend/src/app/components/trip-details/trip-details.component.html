@@ -1,0 +1,301 @@
+<div class="min-h-screen bg-[#F8FAFC] flex flex-col font-['Inter',sans-serif] pb-20 md:pb-12">
+
+  <app-navbar />
+
+  <main class="max-w-5xl mx-auto w-full px-4 sm:px-6 pt-8">
+
+    <div class="mb-6">
+      <a
+        routerLink="/search-trips"
+        class="inline-flex items-center gap-2 text-xs font-bold text-[#0052A5] hover:text-[#00468C] transition-colors mb-3"
+      >
+        <i class="fa-solid fa-arrow-left"></i>
+        <span>Volver a buscar viajes</span>
+      </a>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-[#0052A5] block mb-1">
+            DETALLES DEL VIAJE
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            Información y reserva
+          </h1>
+        </div>
+
+        @if (trip) {
+          @if (isFull) {
+            <span class="px-4 py-1.5 rounded-full bg-red-50 border border-red-200 text-red-700 text-xs font-bold inline-flex items-center gap-1.5 self-start sm:self-center">
+              <i class="fa-solid fa-ban"></i> Viaje Lleno
+            </span>
+          } @else if (trip.status === 'scheduled') {
+            <span class="px-4 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold inline-flex items-center gap-1.5 self-start sm:self-center">
+              <i class="fa-solid fa-circle-check"></i> Disponible
+            </span>
+          } @else {
+            <span class="px-4 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-xs font-bold inline-flex items-center gap-1.5 self-start sm:self-center">
+              <i class="fa-solid fa-clock"></i> No disponible
+            </span>
+          }
+        }
+      </div>
+    </div>
+
+    @if (isLoading) {
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-12 text-center">
+        <i class="fa-solid fa-spinner fa-spin text-2xl text-[#0052A5] mb-3"></i>
+        <p class="text-sm font-medium text-slate-500">Cargando detalles del viaje...</p>
+      </div>
+    } @else if (loadError) {
+      <div class="bg-white rounded-2xl border border-red-200 shadow-sm p-8 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center text-xl mx-auto mb-4">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h2 class="text-lg font-extrabold text-slate-900 mb-1">No se encontró el viaje</h2>
+        <p class="text-sm text-slate-500 mb-6">{{ loadError }}</p>
+        <a
+          routerLink="/search-trips"
+          class="inline-flex items-center gap-2 bg-[#00468C] hover:bg-[#00356B] text-white font-semibold text-xs py-3 px-5 rounded-xl transition-all"
+        >
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <span>Explorar otros viajes</span>
+        </a>
+      </div>
+    } @else if (trip) {
+
+      @if (successMessage) {
+        <div class="mb-6 p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold rounded-2xl flex items-center gap-3 shadow-2xs">
+          <i class="fa-solid fa-circle-check text-emerald-600 text-lg shrink-0"></i>
+          <span>{{ successMessage }}</span>
+        </div>
+      }
+
+      @if (errorMessage) {
+        <div class="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 text-sm font-semibold rounded-2xl flex items-center gap-3 shadow-2xs">
+          <i class="fa-solid fa-triangle-exclamation text-red-600 text-lg shrink-0"></i>
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+
+        <div class="lg:col-span-2 space-y-6">
+
+          <!-- Tarjeta de Ruta y Horario -->
+          <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 sm:p-8">
+            <div class="flex items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-100">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-[#F4F8FC] text-[#00468C] flex items-center justify-center text-base">
+                  <i class="fa-solid fa-route"></i>
+                </div>
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#0052A5] block">RUTA PROGRAMADA</span>
+                  <h2 class="text-base font-extrabold text-slate-900">Trayecto del viaje</h2>
+                </div>
+              </div>
+
+              <div class="text-right">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">SALIDA</span>
+                <strong class="text-xs sm:text-sm font-bold text-slate-800">
+                  <i class="fa-regular fa-calendar text-[#0052A5] mr-1"></i>
+                  {{ trip.departure_datetime | date:'dd/MM/yyyy, h:mm a' }}
+                </strong>
+              </div>
+            </div>
+
+            <div class="space-y-5 relative pl-1">
+              <div class="absolute left-[11px] top-4 bottom-4 w-0.5 bg-slate-200"></div>
+
+              <div class="flex items-start gap-4 relative">
+                <span class="w-3.5 h-3.5 rounded-full border-[3px] border-[#0052A5] bg-white mt-1 shrink-0"></span>
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">PUNTO DE SALIDA (ORIGEN)</span>
+                  <strong class="text-base font-extrabold text-slate-900">{{ trip.origin_point }}</strong>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-4 relative">
+                <span class="w-3.5 h-3.5 rounded-full border-[3px] border-emerald-500 bg-white mt-1 shrink-0"></span>
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">DESTINO FINAL</span>
+                  <strong class="text-base font-extrabold text-slate-900">{{ trip.destination_point }}</strong>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Tarjeta de Conductor y Vehículo -->
+          <section class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+
+            @if (trip.driver) {
+              <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#0052A5] block mb-4">
+                  CONDUCTOR
+                </span>
+                <div class="flex items-center gap-3.5">
+                  <div class="w-12 h-12 rounded-2xl bg-[#F4F8FC] text-[#00468C] text-sm font-extrabold flex items-center justify-center shrink-0">
+                    {{ driverInitials }}
+                  </div>
+                  <div>
+                    <strong class="block text-sm font-extrabold text-slate-900">
+                      {{ trip.driver.first_name }} {{ trip.driver.last_name }}
+                    </strong>
+                    <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 mt-0.5">
+                      <i class="fa-solid fa-star text-amber-400"></i>
+                      <span>{{ trip.driver.driver_rating }}</span>
+                      <span class="text-slate-400 font-normal">· Estudiante UAA</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            }
+
+            @if (trip.vehicle) {
+              <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#0052A5] block mb-4">
+                  VEHÍCULO
+                </span>
+                <div class="flex items-start gap-3.5">
+                  <div class="w-12 h-12 rounded-2xl bg-[#F4F8FC] text-[#00468C] text-base flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-car-side"></i>
+                  </div>
+                  <div class="space-y-1">
+                    <strong class="block text-sm font-extrabold text-slate-900">
+                      {{ trip.vehicle.make }} {{ trip.vehicle.model }} ({{ trip.vehicle.year }})
+                    </strong>
+                    <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                      <span class="inline-flex items-center gap-1">
+                        <i class="fa-solid fa-palette text-[#0052A5]"></i> {{ trip.vehicle.color }}
+                      </span>
+                      <span>·</span>
+                      <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 font-bold uppercase tracking-wider text-[11px]">
+                        {{ trip.vehicle.license_plate }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            }
+
+          </section>
+        </div>
+
+        <!-- Panel lateral de Reserva -->
+        <aside class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 space-y-5">
+          <div class="flex items-end justify-between pb-4 border-b border-slate-100">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">APORTACIÓN</span>
+              <strong class="text-3xl font-extrabold text-[#00468C]">${{ trip.price_per_seat }}</strong>
+              <span class="text-xs font-bold text-slate-400 ml-1">MXN</span>
+            </div>
+            <span class="text-xs text-slate-500 font-medium">por asiento</span>
+          </div>
+
+          <div class="bg-[#F4F8FC] border border-blue-100 rounded-xl p-4 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <i class="fa-solid fa-chair text-[#0052A5]"></i>
+              <span class="text-xs font-bold text-slate-700">Asientos disponibles</span>
+            </div>
+            <strong class="text-sm font-extrabold" [class.text-red-600]="isFull" [class.text-[#00468C]]="!isFull">
+              {{ trip.available_seats }} / {{ trip.total_seats }}
+            </strong>
+          </div>
+
+          @if (isBooked) {
+            <div class="w-full py-3.5 px-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-sm flex items-center justify-center gap-2">
+              <i class="fa-solid fa-circle-check"></i>
+              <span>Reserva confirmada</span>
+            </div>
+          } @else if (isFull) {
+            <button
+              type="button"
+              disabled
+              class="w-full py-3.5 px-5 rounded-xl bg-slate-200 text-slate-500 font-bold text-sm flex items-center justify-center gap-2 cursor-not-allowed"
+            >
+              <i class="fa-solid fa-ban"></i>
+              <span>Viaje Lleno</span>
+            </button>
+          } @else {
+            <button
+              type="button"
+              (click)="openConfirmModal()"
+              [disabled]="!canBook"
+              class="w-full bg-[#00468C] hover:bg-[#00356B] text-white font-semibold py-3.5 px-5 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+            >
+              <i class="fa-solid fa-ticket"></i>
+              <span>Reservar asiento</span>
+            </button>
+          }
+
+          <p class="text-[11px] text-slate-400 leading-relaxed text-center">
+            Al confirmar, tu lugar quedará apartado de forma inmediata con el conductor.
+          </p>
+        </aside>
+
+      </div>
+    }
+
+  </main>
+
+  <!-- Modal de Confirmación de Reserva -->
+  @if (showConfirmModal && trip) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6 sm:p-7">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-11 h-11 rounded-xl bg-[#F4F8FC] text-[#00468C] flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-circle-question"></i>
+          </div>
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#0052A5] block">CONFIRMAR RESERVA</span>
+            <h3 class="text-lg font-extrabold text-slate-900">¿Deseas apartar tu asiento?</h3>
+          </div>
+        </div>
+
+        <div class="bg-[#F8FAFC] border border-slate-200/80 rounded-xl p-4 space-y-2.5 text-xs mb-6">
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500 font-medium">Origen:</span>
+            <strong class="text-slate-900 font-bold text-right">{{ trip.origin_point }}</strong>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500 font-medium">Destino:</span>
+            <strong class="text-slate-900 font-bold text-right">{{ trip.destination_point }}</strong>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500 font-medium">Salida:</span>
+            <strong class="text-slate-900 font-bold text-right">{{ trip.departure_datetime | date:'dd/MM/yyyy, h:mm a' }}</strong>
+          </div>
+          <div class="flex justify-between gap-2 pt-2 border-t border-slate-200/70">
+            <span class="text-slate-500 font-medium">Aportación:</span>
+            <strong class="text-[#00468C] font-extrabold text-sm">${{ trip.price_per_seat }} MXN</strong>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-3">
+          <button
+            type="button"
+            (click)="closeConfirmModal()"
+            [disabled]="isSubmitting"
+            class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold text-xs transition-colors disabled:opacity-50"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            (click)="confirmBooking()"
+            [disabled]="isSubmitting"
+            class="px-5 py-2.5 rounded-xl bg-[#00468C] hover:bg-[#00356B] text-white font-semibold text-xs shadow-sm transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            @if (isSubmitting) {
+              <i class="fa-solid fa-spinner fa-spin"></i>
+              <span>Confirmando...</span>
+            } @else {
+              <i class="fa-solid fa-check"></i>
+              <span>Confirmar asiento</span>
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+</div>
