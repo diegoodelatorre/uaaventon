@@ -43,7 +43,21 @@
         </div>
       }
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        
+        <a
+          routerLink="/search-trips"
+          class="p-6 bg-[#F8FAFC] hover:bg-blue-50/60 border border-slate-200/80 hover:border-[#0052A5]/40 rounded-2xl transition-all flex items-center gap-4"
+        >
+          <div class="w-12 h-12 rounded-xl bg-white text-[#00468C] shadow-xs flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </div>
+          <div>
+            <strong class="block text-sm font-bold text-slate-900">Buscar viaje</strong>
+            <span class="text-xs text-slate-500">Encuentra rutas hacia tu destino</span>
+          </div>
+        </a>
+
         <a
           routerLink="/vehicle-register"
           class="p-6 bg-[#F8FAFC] hover:bg-blue-50/60 border border-slate-200/80 hover:border-[#0052A5]/40 rounded-2xl transition-all flex items-center gap-4"
@@ -53,10 +67,10 @@
           </div>
           <div>
             <strong class="block text-sm font-bold text-slate-900">
-              {{ isDriver ? 'Mis vehículos' : 'Activar perfil de conductor' }}
+              {{ isDriver ? 'Mis vehículos' : 'Perfil de conductor' }}
             </strong>
             <span class="text-xs text-slate-500">
-              {{ isDriver ? 'Administra o agrega otro automóvil' : 'Registra tu auto y licencia para empezar a manejar' }}
+              {{ isDriver ? 'Administra tus automóviles' : 'Registra tu auto para manejar' }}
             </span>
           </div>
         </a>
@@ -71,7 +85,7 @@
             </div>
             <div>
               <strong class="block text-sm font-bold text-slate-900">Publicar viaje</strong>
-              <span class="text-xs text-slate-500">Comparte tu ruta con otros estudiantes UAA</span>
+              <span class="text-xs text-slate-500">Comparte tu ruta con la UAA</span>
             </div>
           </a>
         } @else {
@@ -84,7 +98,7 @@
             </div>
             <div>
               <strong class="block text-sm font-bold text-slate-700">Publicar viaje</strong>
-              <span class="text-xs text-slate-500">Requiere registrar un vehículo primero</span>
+              <span class="text-xs text-slate-500">Requiere registrar un vehículo</span>
             </div>
           </a>
         }

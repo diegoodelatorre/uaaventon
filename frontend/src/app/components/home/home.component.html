@@ -13,7 +13,7 @@
 
       <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-500">
         <a routerLink="/" class="text-[#00468C] font-semibold border-b-2 border-[#00468C] py-5">Inicio</a>
-        <a [routerLink]="isAuthenticated ? '/dashboard' : '/login'" class="hover:text-[#00468C] transition-colors">Buscar viaje</a>
+        <a [routerLink]="isAuthenticated ? '/search-trips' : '/login'" class="hover:text-[#00468C] transition-colors">Buscar viaje</a>
         <a [routerLink]="isAuthenticated ? '/publish-trip' : '/login'" class="hover:text-[#00468C] transition-colors">Publicar viaje</a>
         <a [routerLink]="isAuthenticated ? '/vehicle-register' : '/login'" class="hover:text-[#00468C] transition-colors">Mis vehículos</a>
       </nav>
@@ -68,7 +68,7 @@
 
           <div class="flex flex-wrap items-center gap-3.5 mb-8">
             <a
-              [routerLink]="isAuthenticated ? '/dashboard' : '/login'"
+              [routerLink]="isAuthenticated ? '/search-trips' : '/login'"
               class="bg-[#00468C] hover:bg-[#00356B] text-white font-semibold text-sm py-3.5 px-6 rounded-xl shadow-sm transition-all inline-flex items-center gap-2"
             >
               <i class="fa-solid fa-magnifying-glass text-xs"></i>
@@ -220,7 +220,7 @@
 
         <div class="md:col-span-2">
           <a
-            [routerLink]="isAuthenticated ? '/dashboard' : '/login'"
+            [routerLink]="isAuthenticated ? '/search-trips' : '/login'"
             class="w-full bg-[#00468C] hover:bg-[#00356B] text-white font-semibold text-xs py-3.5 px-4 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2"
           >
             <i class="fa-solid fa-magnifying-glass"></i>
@@ -439,7 +439,7 @@
 
         <div class="md:col-span-2 space-y-2.5">
           <strong class="block text-xs font-extrabold text-slate-900 mb-3">UAAventón</strong>
-          <a [routerLink]="isAuthenticated ? '/dashboard' : '/login'" class="block text-xs text-slate-500 hover:text-[#00468C]">Buscar viaje</a>
+          <a [routerLink]="isAuthenticated ? '/search-trips' : '/login'" class="block text-xs text-slate-500 hover:text-[#00468C]">Buscar viaje</a>
           <a [routerLink]="isAuthenticated ? '/publish-trip' : '/login'" class="block text-xs text-slate-500 hover:text-[#00468C]">Publicar viaje</a>
           <a [routerLink]="isAuthenticated ? '/vehicle-register' : '/login'" class="block text-xs text-slate-500 hover:text-[#00468C]">Mis vehículos</a>
         </div>
