@@ -1,0 +1,138 @@
+<div class="min-h-screen bg-[#F8FAFC] flex flex-col font-['Inter',sans-serif] pb-20">
+  <app-navbar />
+
+  <main class="max-w-5xl mx-auto w-full px-4 sm:px-6 pt-8">
+    <div class="mb-8">
+      <span class="text-xs font-bold uppercase tracking-wider text-[#0052A5] block mb-1">
+        ENCUENTRA TU RUTA
+      </span>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-2">
+        Buscar viajes disponibles
+      </h1>
+      <p class="text-sm text-slate-500">Filtrando por asientos disponibles y fechas futuras.</p>
+    </div>
+
+    <!-- Buscador -->
+    <form [formGroup]="searchForm" (ngSubmit)="onSearch()" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-6 mb-8 flex flex-col md:flex-row gap-4">
+      <div class="flex-1 relative flex items-center">
+        <i class="fa-regular fa-circle-dot absolute left-4 text-[#00468C] text-sm pointer-events-none"></i>
+        <input 
+          formControlName="origin" 
+          type="text" 
+          placeholder="Origen" 
+          class="w-full pl-11 pr-4 py-3 bg-[#F4F8FC] border border-transparent rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:border-[#0052A5] focus:ring-2 focus:ring-[#0052A5]/15 transition-all"
+        >
+      </div>
+
+      <div class="flex-1 relative flex items-center">
+        <i class="fa-solid fa-location-dot absolute left-4 text-emerald-600 text-sm pointer-events-none"></i>
+        <input 
+          formControlName="destination" 
+          type="text" 
+          placeholder="Destino" 
+          class="w-full pl-11 pr-4 py-3 bg-[#F4F8FC] border border-transparent rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:border-[#0052A5] focus:ring-2 focus:ring-[#0052A5]/15 transition-all"
+        >
+      </div>
+
+      <div class="flex gap-2">
+        <button 
+          type="button" 
+          (click)="onClear()"
+          class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-3 px-4 rounded-xl shadow-sm transition-all"
+          title="Limpiar filtros"
+        >
+          <i class="fa-solid fa-eraser"></i>
+        </button>
+        <button 
+          type="submit" 
+          [disabled]="isLoading" 
+          class="bg-[#00468C] hover:bg-[#00356B] text-white font-bold py-3 px-8 rounded-xl shadow-sm transition-all disabled:opacity-50 flex-1 flex items-center justify-center gap-2"
+        >
+          @if (isLoading) {
+            <i class="fa-solid fa-circle-notch fa-spin text-sm"></i>
+          } @else {
+            <i class="fa-solid fa-magnifying-glass text-sm"></i>
+          }
+          <span>Buscar</span>
+        </button>
+      </div>
+    </form>
+
+    @if (errorMessage) {
+      <div class="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 text-sm font-medium rounded-xl flex items-center gap-2">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>{{ errorMessage }}</span>
+      </div>
+    }
+
+    <!-- Grid de resultados -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      @for (trip of trips; track trip.id) {
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between hover:border-[#0052A5]/40 transition-colors">
+          <div class="mb-4">
+            <div class="flex justify-between items-start mb-3">
+              <span class="text-[11px] font-bold uppercase text-[#0052A5] tracking-wider bg-blue-50 px-2 py-1 rounded-md">
+                <i class="fa-regular fa-calendar mr-1"></i>
+                {{ trip.departure_datetime | date:'dd MMM, h:mm a' }}
+              </span>
+              <div class="text-right">
+                <div class="text-lg font-extrabold text-[#00468C]">{{ trip.price_per_seat | currency:'MXN':'symbol-narrow' }}</div>
+              </div>
+            </div>
+
+            <!-- Trayecto -->
+            <div class="relative pl-5 mb-4 before:absolute before:left-[7px] before:top-2 before:bottom-2 before:w-[2px] before:bg-slate-200">
+              <div class="relative mb-3">
+                <div class="absolute -left-5 top-1 w-3.5 h-3.5 rounded-full border-4 border-white bg-[#00468C] shadow-sm"></div>
+                <strong class="text-xs font-bold text-slate-400 block uppercase">SALIDA</strong>
+                <span class="text-sm font-semibold text-slate-800">{{ trip.origin_point }}</span>
+              </div>
+              <div class="relative">
+                <div class="absolute -left-5 top-1 w-3.5 h-3.5 rounded-full border-4 border-white bg-emerald-500 shadow-sm"></div>
+                <strong class="text-xs font-bold text-slate-400 block uppercase">DESTINO</strong>
+                <span class="text-sm font-semibold text-slate-800">{{ trip.destination_point }}</span>
+              </div>
+            </div>
+
+            <!-- Conductor y vehiculo -->
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-100 mb-2">
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-xs font-bold text-slate-800">
+                  <i class="fa-regular fa-user text-slate-400 mr-1"></i> 
+                  {{ trip.driver?.first_name }} {{ trip.driver?.last_name }}
+                </span>
+                <span class="text-[11px] font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded">
+                  <i class="fa-solid fa-star text-[10px]"></i> {{ trip.driver?.driver_rating }}
+                </span>
+              </div>
+              <div class="text-[11px] text-slate-500">
+                <i class="fa-solid fa-car text-slate-400 mr-1"></i> 
+                {{ trip.vehicle?.make }} {{ trip.vehicle?.model }} ({{ trip.vehicle?.color }})
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1.5 rounded-lg border border-emerald-100">
+              <i class="fa-solid fa-chair"></i>
+              <span>{{ trip.available_seats }} disp.</span>
+            </div>
+            <a [routerLink]="['/trips', trip.id]" class="text-xs font-bold text-[#00468C] bg-white border border-[#00468C] hover:bg-blue-50 px-4 py-1.5 rounded-lg transition-colors cursor-pointer">
+              Ver detalle
+            </a>
+          </div>
+        </div>
+      } @empty {
+        @if (hasSearched && !isLoading && !errorMessage) {
+          <div class="col-span-full text-center py-16 bg-white rounded-2xl border border-dashed border-slate-300">
+            <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 text-[#00468C]/40 text-2xl">
+              <i class="fa-solid fa-route"></i>
+            </div>
+            <h3 class="text-base font-extrabold text-slate-900 mb-1">Sin viajes encontrados</h3>
+            <p class="text-sm text-slate-500">No hay lugares disponibles que coincidan con tu búsqueda.</p>
+          </div>
+        }
+      }
+    </div>
+  </main>
+</div>
