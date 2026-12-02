@@ -6,7 +6,10 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "cy:open": "cypress open",
+    "cy:run": "cypress run",
+    "e2e:ci": "start-server-and-test start http-get://localhost:4200 cy:run"
   },
   "private": true,
   "dependencies": {
@@ -27,6 +30,7 @@
     "@angular/compiler-cli": "^19.2.0",
     "@types/jasmine": "~5.1.0",
     "autoprefixer": "^10.6.2",
+    "cypress": "^14.5.4",
     "jasmine-core": "~5.6.0",
     "karma": "~6.4.0",
     "karma-chrome-launcher": "~3.2.0",
@@ -34,6 +38,7 @@
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
     "postcss": "^8.5.33",
+    "start-server-and-test": "^2.1.5",
     "tailwindcss": "^3.4.19",
     "typescript": "~5.7.2"
   }
