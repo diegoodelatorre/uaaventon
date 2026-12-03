@@ -17,13 +17,13 @@ export class LoginComponent {
 
   errorMessage = '';
   isLoading = false;
+  showPassword = false;
 
   loginForm = this.fb.group({
     uaa_email: ['', [Validators.required, Validators.email, this.uaaEmailValidator]],
     password: ['', [Validators.required]]
   });
 
-  // Validador para el correo institucional
   uaaEmailValidator(control: AbstractControl) {
     const email = control.value as string;
     if (email && !email.endsWith('@edu.uaa.mx')) {
@@ -32,8 +32,12 @@ export class LoginComponent {
     return null;
   }
 
+  togglePasswordVisibility(): void {
+    this.showPassword = !this.showPassword;
+  }
+
   onSubmit(): void {
-    if (this.loginForm.invalid) return;
+    if (this.loginForm.invalid || this.isLoading) return;
 
     this.isLoading = true;
     this.errorMessage = '';
@@ -41,8 +45,7 @@ export class LoginComponent {
     this.authService.login(this.loginForm.getRawValue()).subscribe({
       next: () => {
         this.isLoading = false;
-        // Redirige al dashboard
-        this.router.navigate(['/dashboard']); 
+        this.router.navigate(['/dashboard']);
       },
       error: (err: HttpErrorResponse) => {
         this.isLoading = false;

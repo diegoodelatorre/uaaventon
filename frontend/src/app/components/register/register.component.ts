@@ -18,11 +18,14 @@ export class RegisterComponent {
 
   successMessage = '';
   errorMessage = '';
+  isLoading = false;
+  showPassword = false;
 
   registerForm = this.fb.group({
     first_name: ['', Validators.required],
     last_name: ['', Validators.required],
     uaa_email: ['', [Validators.required, Validators.email, this.uaaEmailValidator]],
+    phone_number: ['', [Validators.required, Validators.pattern(/^\d{10}$/)]],
     password: ['', [Validators.required, Validators.minLength(8)]]
   });
 
@@ -34,10 +37,21 @@ export class RegisterComponent {
     return null;
   }
 
+  togglePasswordVisibility(): void {
+    this.showPassword = !this.showPassword;
+  }
+
   onSubmit(): void {
+    if (this.isLoading) return;
+
     if (this.registerForm.valid) {
+      this.isLoading = true;
+      this.errorMessage = '';
+      this.successMessage = '';
+
       this.authService.register(this.registerForm.getRawValue()).subscribe({
         next: (res: ApiResponse) => {
+          this.isLoading = false;
           this.successMessage = res.message || 'Registro exitoso. Redirigiendo al inicio de sesión...';
           this.errorMessage = '';
           this.registerForm.reset();
@@ -47,6 +61,7 @@ export class RegisterComponent {
           }, 1500);
         },
         error: (err: HttpErrorResponse) => {
+          this.isLoading = false;
           this.errorMessage = err.error?.message || 'Error en el registro.';
           this.successMessage = '';
         }
