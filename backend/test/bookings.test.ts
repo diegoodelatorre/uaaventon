@@ -1,0 +1,247 @@
+import request from "supertest";
+import jwt from "jsonwebtoken";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import app from "../src/app.js";
+import sequelize from "../src/conf/db.js";
+import { Trip, TripPassenger } from "../src/models/index.js";
+
+describe("Integration Tests - JWT Enforcement & Bookings (/api/trips, /api/bookings)", () => {
+  let passengerToken: string;
+  let driverToken: string;
+
+  beforeAll(() => {
+    const secret = process.env.JWT_SECRET || "test_jwt_secret_uaaventon";
+    process.env.JWT_SECRET = secret;
+
+    passengerToken = jwt.sign(
+      { id: 5, uaa_email: "pasajero@edu.uaa.mx", is_driver: false },
+      secret,
+      { expiresIn: "1h" }
+    );
+
+    driverToken = jwt.sign(
+      { id: 2, uaa_email: "conductor@edu.uaa.mx", is_driver: true },
+      secret,
+      { expiresIn: "1h" }
+    );
+  });
+
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const mockTransaction = () => {
+    vi.spyOn(sequelize, "transaction").mockImplementation(
+      (async (callback: (t: unknown) => Promise<unknown>) => {
+        const fakeTx = { LOCK: { UPDATE: "UPDATE" } };
+        return await callback(fakeTx);
+      }) as typeof sequelize.transaction
+    );
+  };
+
+  describe("JWT & Role Enforcement (HTTP 401 / 403)", () => {
+    it("debería devolver 401 al consultar GET /api/trips sin token", async () => {
+      const response = await request(app).get("/api/trips");
+      expect(response.status).toBe(401);
+    });
+
+    it("debería devolver 401 al enviar POST /api/bookings con token inválido", async () => {
+      const response = await request(app)
+        .post("/api/bookings")
+        .set("Authorization", "Bearer token_falso_invalido")
+        .send({ trip_id: 1 });
+
+      expect(response.status).toBe(401);
+    });
+
+    it("debería devolver 403 si un pasajero intenta acceder a POST /api/trips", async () => {
+      const response = await request(app)
+        .post("/api/trips")
+        .set("Authorization", `Bearer ${passengerToken}`)
+        .send({
+          origin_point: "Acceso Norte UAA",
+          destination_point: "Centro",
+          total_seats: 3,
+          price_per_seat: 30,
+          departure_datetime: "2027-01-10T14:00:00.000Z",
+        });
+
+      expect(response.status).toBe(403);
+    });
+
+    it("debería devolver 403 si un pasajero intenta acceder a GET /api/auth/driver-check", async () => {
+      const response = await request(app)
+        .get("/api/auth/driver-check")
+        .set("Authorization", `Bearer ${passengerToken}`);
+
+      expect(response.status).toBe(403);
+    });
+
+    it("debería permitir acceso a GET /api/auth/driver-check con token de conductor (HTTP 200)", async () => {
+      const response = await request(app)
+        .get("/api/auth/driver-check")
+        .set("Authorization", `Bearer ${driverToken}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body.user.is_driver).toBe(true);
+    });
+  });
+
+  describe("POST /api/bookings (US08)", () => {
+    const futureDate = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    const pastDate = new Date(Date.now() - 24 * 60 * 60 * 1000);
+
+    it("debería devolver 400 si trip_id es inválido", async () => {
+      const response = await request(app)
+        .post("/api/bookings")
+        .set("Authorization", `Bearer ${passengerToken}`)
+        .send({ trip_id: "abc" });
+
+      expect(response.status).toBe(400);
+    });
+
+    it("debería devolver 404 si el viaje no existe", async () => {
+      mockTransaction();
+      vi.spyOn(Trip, "findByPk").mockResolvedValue(null);
+
+      const response = await request(app)
+        .post("/api/bookings")
+        .set("Authorization", `Bearer ${passengerToken}`)
+        .send({ trip_id: 999 });
+
+      expect(response.status).toBe(404);
+      expect(response.body.message).toBe("Viaje no encontrado");
+    });
+
+    it("debería devolver 400 si el viaje ya pasó o no está programado", async () => {
+      mockTransaction();
+      vi.spyOn(Trip, "findByPk").mockResolvedValue({
+        id: 1,
+        driver_id: 2,
+        is_enabled: true,
+        status: "scheduled",
+        available_seats: 2,
+        departure_datetime: pastDate,
+      } as unknown as Trip);
+
+      const response = await request(app)
+        .post("/api/bookings")
+        .set("Authorization", `Bearer ${passengerToken}`)
+        .send({ trip_id: 1 });
+
+      expect(response.status).toBe(400);
+      expect(response.body.message).toBe(
+        "Este viaje ya no está disponible para reservas"
+      );
+    });
+
+    it("debería devolver 403 si el conductor intenta reservar su propio viaje", async () => {
+      mockTransaction();
+      vi.spyOn(Trip, "findByPk").mockResolvedValue({
+        id: 1,
+        driver_id: 2,
+        is_enabled: true,
+        status: "scheduled",
+        available_seats: 2,
+        departure_datetime: futureDate,
+      } as unknown as Trip);
+
+      const response = await request(app)
+        .post("/api/bookings")
+        .set("Authorization", `Bearer ${driverToken}`)
+        .send({ trip_id: 1 });
+
+      expect(response.status).toBe(403);
+      expect(response.body.message).toBe(
+        "No puedes reservar un lugar en tu propio viaje"
+      );
+    });
+
+    it("debería devolver 409 si el viaje está lleno (available_seats <= 0)", async () => {
+      mockTransaction();
+      vi.spyOn(Trip, "findByPk").mockResolvedValue({
+        id: 1,
+        driver_id: 2,
+        is_enabled: true,
+        status: "scheduled",
+        available_seats: 0,
+        departure_datetime: futureDate,
+      } as unknown as Trip);
+
+      const response = await request(app)
+        .post("/api/bookings")
+        .set("Authorization", `Bearer ${passengerToken}`)
+        .send({ trip_id: 1 });
+
+      expect(response.status).toBe(409);
+      expect(response.body.message).toBe(
+        "Viaje lleno: ya no hay asientos disponibles"
+      );
+    });
+
+    it("debería devolver 409 si el pasajero ya reservó en el mismo viaje", async () => {
+      mockTransaction();
+      vi.spyOn(Trip, "findByPk").mockResolvedValue({
+        id: 1,
+        driver_id: 2,
+        is_enabled: true,
+        status: "scheduled",
+        available_seats: 2,
+        departure_datetime: futureDate,
+      } as unknown as Trip);
+      vi.spyOn(TripPassenger, "findOne").mockResolvedValue({
+        trip_id: 1,
+        user_id: 5,
+        request_status: "accepted",
+      } as unknown as TripPassenger);
+
+      const response = await request(app)
+        .post("/api/bookings")
+        .set("Authorization", `Bearer ${passengerToken}`)
+        .send({ trip_id: 1 });
+
+      expect(response.status).toBe(409);
+      expect(response.body.message).toBe(
+        "Ya tienes un asiento reservado en este viaje"
+      );
+    });
+
+    it("debería reservar un asiento exitosamente y decrementar available_seats (HTTP 201)", async () => {
+      mockTransaction();
+      const decrementMock = vi.fn().mockResolvedValue(undefined);
+      vi.spyOn(Trip, "findByPk").mockResolvedValue({
+        id: 1,
+        driver_id: 2,
+        is_enabled: true,
+        status: "scheduled",
+        available_seats: 2,
+        departure_datetime: futureDate,
+        decrement: decrementMock,
+      } as unknown as Trip);
+      vi.spyOn(TripPassenger, "findOne").mockResolvedValue(null);
+      const createBookingMock = vi
+        .spyOn(TripPassenger, "create")
+        .mockResolvedValue({
+          trip_id: 1,
+          user_id: 5,
+          request_status: "accepted",
+        } as unknown as TripPassenger);
+
+      const response = await request(app)
+        .post("/api/bookings")
+        .set("Authorization", `Bearer ${passengerToken}`)
+        .send({ trip_id: 1 });
+
+      expect(response.status).toBe(201);
+      expect(response.body.message).toBe("Asiento reservado exitosamente");
+      expect(createBookingMock).toHaveBeenCalledWith(
+        { trip_id: 1, user_id: 5, request_status: "accepted" },
+        expect.objectContaining({ transaction: expect.any(Object) })
+      );
+      expect(decrementMock).toHaveBeenCalledWith(
+        "available_seats",
+        expect.objectContaining({ by: 1 })
+      );
+    });
+  });
+});
