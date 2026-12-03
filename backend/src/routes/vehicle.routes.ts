@@ -10,6 +10,12 @@ export class VehicleRoutes {
   static get router(): Router {
     const router = Router();
 
+    router.get(
+      "/", 
+      verifyToken, 
+      vehicleController.getMyVehicles
+    );
+
     router.post(
       "/",
       verifyToken,

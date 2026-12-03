@@ -2,7 +2,14 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { RegisterRequest, LoginRequest, AuthResponse } from '../models/user.model';
+import {
+  RegisterRequest,
+  LoginRequest,
+  AuthResponse,
+  ProfileResponse,
+  PhoneUpdateRequest,
+  PhoneUpdateResponse
+} from '../models/user.model';
 import { ApiResponse } from '../models/api-response.model';
 
 @Injectable({
@@ -27,12 +34,32 @@ export class AuthService {
     );
   }
 
+  getProfile(): Observable<ProfileResponse> {
+    return this.http.get<ProfileResponse>(`${this.apiUrl}/me`);
+  }
+
+  updatePhone(payload: PhoneUpdateRequest): Observable<PhoneUpdateResponse> {
+    return this.http.patch<PhoneUpdateResponse>(`${this.apiUrl}/phone`, payload);
+  }
+
   setToken(token: string): void {
     localStorage.setItem(this.TOKEN_KEY, token);
   }
 
   getToken(): string | null {
     return localStorage.getItem(this.TOKEN_KEY);
+  }
+
+  getUserId(): number | null {
+    const token = this.getToken();
+    if (!token) return null;
+
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      return typeof payload.id === 'number' ? payload.id : null;
+    } catch {
+      return null;
+    }
   }
 
   isAuthenticated(): boolean {
