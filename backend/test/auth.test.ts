@@ -22,6 +22,7 @@ describe("Integration Tests - Authentication (/api/auth)", () => {
         first_name: "Diego",
         last_name: "Delgado",
         uaa_email: "diego@gmail.com",
+        phone_number: "4491234567",
         password: "Password123",
       });
 
@@ -41,6 +42,7 @@ describe("Integration Tests - Authentication (/api/auth)", () => {
         first_name: "Diego",
         last_name: "Delgado",
         uaa_email: "diego@edu.uaa.mx",
+        phone_number: "4491234567",
         password: "Password123",
       });
 
@@ -61,6 +63,7 @@ describe("Integration Tests - Authentication (/api/auth)", () => {
         first_name: "Diego",
         last_name: "Delgado",
         uaa_email: "diego@edu.uaa.mx",
+        phone_number: "4491234567",
         password: "Password123",
       });
 

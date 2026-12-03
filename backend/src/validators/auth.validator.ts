@@ -15,6 +15,9 @@ export const registerUserValidator = [
   body("password")
     .isLength({ min: 8 })
     .withMessage("La contraseña debe tener al menos 8 caracteres"),
+  body("phone_number")
+    .matches(/^\d{10}$/)
+    .withMessage("El número de teléfono debe tener exactamente 10 dígitos")
 ];
 
 export const loginValidator = [
@@ -28,4 +31,10 @@ export const loginValidator = [
       return true;
     }),
   body("password").notEmpty().withMessage("La contraseña es obligatoria"),
+];
+
+export const updatePhoneValidator = [
+  body("phone_number")
+    .matches(/^\d{10}$/)
+    .withMessage("El número de teléfono debe tener exactamente 10 dígitos")
 ];

@@ -15,5 +15,16 @@ export const publishTripValidator = [
     .withMessage("El precio no puede ser negativo"),
   body("departure_datetime")
     .notEmpty()
-    .withMessage("La fecha y hora de salida es obligatoria"),
+    .withMessage("La fecha y hora de salida es obligatoria")
+    .bail()
+    .custom((value) => {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) {
+        throw new Error("Formato de fecha inválido");
+      }
+      if (date.getTime() <= Date.now()) {
+        throw new Error("La fecha y hora de salida debe ser futura");
+      }
+      return true;
+    }),
 ];
