@@ -46,7 +46,23 @@ export class VehicleController {
           .status(400)
           .json({ message: "Esa placa ya está registrada en el sistema" });
       }
-      res.status(500).json({ message: "Error interno del servidor", error });
+      console.error("Error en registerVehicle:", error);
+      res.status(500).json({ message: "Error interno del servidor" });
+    }
+  }
+
+  public async getMyVehicles(req: Request, res: Response) {
+    try {
+      const userId = req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Usuario no autenticado" });
+      }
+
+      const vehicles = await vehicleService.getVehiclesByUser(userId);
+      res.status(200).json(vehicles);
+    } catch (error) {
+      console.error("Error en getMyVehicles:", error);
+      res.status(500).json({ message: "Error interno del servidor" });
     }
   }
 }

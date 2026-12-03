@@ -32,4 +32,13 @@ export class VehicleService {
       return true;
     });
   }
+  public async getVehiclesByUser(userId: number): Promise<Vehicle[]> {
+    return await Vehicle.findAll({
+      where: {
+        user_id: userId,
+        is_enabled: true
+      },
+      order: [["created_at", "DESC"]]
+    });
+  }
 }

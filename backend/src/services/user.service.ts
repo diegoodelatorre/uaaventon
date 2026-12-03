@@ -15,4 +15,17 @@ export class UserService {
       where: { uaa_email },
     });
   }
+
+  public async findById(id: number): Promise<User | null> {
+    return await User.findByPk(id, {
+      attributes: { exclude: ["password_hash", "license_number"] }
+    });
+  }
+
+  public async updatePhone(id: number, phone_number: string): Promise<void> {
+    await User.update(
+      { phone_number },
+      { where: { id } }
+    );
+  }
 }

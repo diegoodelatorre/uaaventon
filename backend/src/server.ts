@@ -1,5 +1,6 @@
 import express, { Router, type Express } from "express";
 import cors from "cors";
+import helmet from "helmet";
 
 type serverOptions = {
   port: number;
@@ -19,7 +20,17 @@ export class Server {
   }
 
   private configureMiddlewares() {
-    this.server.use(cors());
+    this.server.use(helmet());
+
+    const allowedOrigins = process.env.CORS_ORIGIN 
+      ? process.env.CORS_ORIGIN.split(",") 
+      : ["http://localhost:4200", "https://uaaventon-web.onrender.com"];
+
+    this.server.use(cors({
+      origin: allowedOrigins,
+      credentials: true
+    }));
+
     this.server.use(express.json());
     this.server.use("/api", this.routes);
 
