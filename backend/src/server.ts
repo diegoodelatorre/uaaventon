@@ -23,7 +23,7 @@ export class Server {
     this.server.use(helmet());
 
     const allowedOrigins = process.env.CORS_ORIGIN 
-      ? process.env.CORS_ORIGIN.split(",") 
+      ? process.env.CORS_ORIGIN.split(",").map((origin) => origin.trim())
       : ["http://localhost:4200", "https://uaaventon-web.onrender.com"];
 
     this.server.use(cors({

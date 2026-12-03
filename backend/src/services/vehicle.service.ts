@@ -38,6 +38,7 @@ export class VehicleService {
         user_id: userId,
         is_enabled: true
       },
+      attributes: ["id", "make", "model", "year", "color", "license_plate"],
       order: [["created_at", "DESC"]]
     });
   }

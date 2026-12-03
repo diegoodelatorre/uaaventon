@@ -6,6 +6,7 @@ export class UserService {
       first_name: userData.first_name,
       last_name: userData.last_name,
       uaa_email: userData.uaa_email,
+      phone_number: userData.phone_number ?? null,
       password_hash: userData.password_hash,
     });
   }
