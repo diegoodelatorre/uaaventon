@@ -111,12 +111,19 @@
             <i class="fa-solid fa-lock absolute left-4 text-slate-400 text-sm pointer-events-none"></i>
             <input 
               formControlName="password" 
-              type="password" 
+              [type]="showPassword ? 'text' : 'password'" 
               placeholder="••••••••"
               class="w-full pl-11 pr-11 py-3 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0052A5] focus:ring-2 focus:ring-[#0052A5]/15 transition-all"
               [class.border-red-500]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
             >
-            <i class="fa-regular fa-eye absolute right-4 text-slate-400 text-sm pointer-events-none"></i>
+            <button
+              type="button"
+              (click)="togglePasswordVisibility()"
+              [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              class="absolute right-3.5 p-1 text-slate-400 hover:text-[#00468C] transition-colors focus:outline-none"
+            >
+              <i class="fa-regular text-sm" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword"></i>
+            </button>
           </div>
         </div>
 
@@ -126,6 +133,7 @@
           class="w-full bg-[#00468C] hover:bg-[#00356B] text-white font-semibold py-3.5 px-6 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-sm"
         >
           @if (isLoading) {
+            <i class="fa-solid fa-circle-notch fa-spin text-xs"></i>
             <span>Iniciando sesión...</span>
           } @else {
             <span>Entrar a mi cuenta</span>
