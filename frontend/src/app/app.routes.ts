@@ -7,6 +7,7 @@ import { VehicleRegisterComponent } from './components/vehicle-register/vehicle-
 import { PublishTripComponent } from './components/publish-trip/publish-trip.component';
 import { TripDetailsComponent } from './components/trip-details/trip-details.component';
 import { SearchTripsComponent } from './components/search-trips/search-trips.component';
+import { MyTripsComponent } from './components/my-trips/my-trips.component';
 import { authGuard } from './guards/auth.guard';
 import { guestGuard } from './guards/guest.guard';
 
@@ -19,5 +20,6 @@ export const routes: Routes = [
   { path: 'publish-trip', component: PublishTripComponent, canActivate: [authGuard] },
   { path: 'trips/:id', component: TripDetailsComponent, canActivate: [authGuard] },
   { path: 'search-trips', component: SearchTripsComponent, canActivate: [authGuard] },
+  { path: 'my-trips', component: MyTripsComponent, canActivate: [authGuard] },
   { path: '**', redirectTo: '' }
 ];

@@ -42,13 +42,16 @@ export class TripDetailsComponent implements OnInit {
     this.loadTrip(tripId);
   }
 
-  private loadTrip(id: number): void {
-    this.isLoading = true;
+  private loadTrip(id: number, showLoader = true): void {
+    if (showLoader) {
+      this.isLoading = true;
+    }
     this.loadError = '';
 
     this.tripService.getTripById(id).subscribe({
       next: (trip: Trip) => {
         this.trip = trip;
+        this.isBooked = Boolean(trip.is_booked);
         this.isLoading = false;
       },
       error: (err: HttpErrorResponse) => {
@@ -56,6 +59,10 @@ export class TripDetailsComponent implements OnInit {
         this.loadError = err.error?.message || 'No se pudo cargar la información del viaje.';
       }
     });
+  }
+
+  get isOwner(): boolean {
+    return Boolean(this.trip?.is_owner);
   }
 
   get isFull(): boolean {
@@ -68,6 +75,7 @@ export class TripDetailsComponent implements OnInit {
       this.trip.status === 'scheduled' &&
       this.trip.available_seats > 0 &&
       !this.isBooked &&
+      !this.isOwner &&
       !this.isSubmitting
     );
   }
@@ -77,6 +85,17 @@ export class TripDetailsComponent implements OnInit {
     const first = this.trip.driver.first_name.charAt(0) || '';
     const last = this.trip.driver.last_name.charAt(0) || '';
     return `${first}${last}`.toUpperCase();
+  }
+
+  get whatsappUrl(): string {
+    const phoneNumber = this.trip?.driver?.phone_number;
+    if (!this.trip || !this.trip.driver || !phoneNumber) return '';
+
+    const cleanPhone = phoneNumber.replace(/\D/g, '');
+    const text = encodeURIComponent(
+      `Hola ${this.trip.driver.first_name}, soy estudiante de UAAventón respecto al viaje de ${this.trip.origin_point} a ${this.trip.destination_point}.`
+    );
+    return `https://wa.me/52${cleanPhone}?text=${text}`;
   }
 
   openConfirmModal(): void {
@@ -93,23 +112,18 @@ export class TripDetailsComponent implements OnInit {
   confirmBooking(): void {
     if (!this.trip || this.isSubmitting) return;
 
+    const tripId = this.trip.id;
     this.isSubmitting = true;
     this.errorMessage = '';
     this.successMessage = '';
 
-    this.bookingService.bookSeat({ trip_id: this.trip.id }).subscribe({
+    this.bookingService.bookSeat({ trip_id: tripId }).subscribe({
       next: (res: ApiResponse) => {
         this.isSubmitting = false;
         this.showConfirmModal = false;
         this.isBooked = true;
         this.successMessage = res.message || 'Asiento reservado exitosamente';
-
-        if (this.trip) {
-          this.trip = {
-            ...this.trip,
-            available_seats: Math.max(0, this.trip.available_seats - 1)
-          };
-        }
+        this.loadTrip(tripId, false);
       },
       error: (err: HttpErrorResponse) => {
         this.isSubmitting = false;
