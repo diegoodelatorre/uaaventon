@@ -1,0 +1,72 @@
+name: UAAventón CI/CD Pipeline
+
+on:
+  push:
+    branches: [development, main]
+  pull_request:
+    branches: [development, main]
+
+jobs:
+  backend-tests:
+    name: Backend Build & Integration Tests (Vitest)
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: ./backend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install backend dependencies
+        run: npm ci
+
+      - name: Build TypeScript backend
+        run: npm run build
+
+      - name: Run Vitest + Supertest integration suite
+        env:
+          NODE_ENV: test
+          JWT_SECRET: ci_test_jwt_secret_uaaventon
+          DB_HOST: localhost
+          DB_PORT: "3306"
+          DB_NAME: uaaventon_test
+          DB_USER: root
+          DB_PASSWORD: test_password
+        run: npm test
+
+  frontend-e2e:
+    name: Frontend Build & E2E Tests (Cypress)
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: ./frontend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build Angular production bundle
+        run: npm run build
+
+      - name: Run Cypress E2E suite
+        run: xvfb-run -a npm run e2e:ci

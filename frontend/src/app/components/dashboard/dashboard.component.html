@@ -29,6 +29,70 @@
         }
       </div>
 
+      @if (showPhoneBanner) {
+        <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-4 sm:p-5 mb-6">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex items-start gap-3.5">
+              <div class="w-10 h-10 rounded-xl bg-white text-amber-600 shadow-2xs flex items-center justify-center text-base shrink-0">
+                <i class="fa-brands fa-whatsapp text-lg"></i>
+              </div>
+              <div>
+                <strong class="text-sm font-bold text-slate-900 block mb-0.5">
+                  Registra tu número de WhatsApp
+                </strong>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  Aún no tienes un celular registrado. Agrégalo (10 dígitos) para coordinar tus viajes con conductores o pasajeros confirmados.
+                </p>
+              </div>
+            </div>
+
+            <form [formGroup]="phoneForm" (ngSubmit)="onSavePhone()" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+              <div class="relative flex items-center">
+                <i class="fa-solid fa-phone absolute left-3.5 text-slate-400 text-xs pointer-events-none"></i>
+                <input
+                  formControlName="phone_number"
+                  type="tel"
+                  maxlength="10"
+                  inputmode="numeric"
+                  placeholder="4491234567"
+                  class="w-full sm:w-44 pl-9 pr-3 py-2.5 bg-white border border-amber-300 rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0052A5] focus:ring-2 focus:ring-[#0052A5]/15"
+                >
+              </div>
+
+              <button
+                type="submit"
+                [disabled]="phoneForm.invalid || isSavingPhone"
+                class="bg-[#00468C] hover:bg-[#00356B] text-white font-semibold text-xs py-2.5 px-4 rounded-xl shadow-sm transition-all flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                @if (isSavingPhone) {
+                  <i class="fa-solid fa-circle-notch fa-spin"></i>
+                  <span>Guardando...</span>
+                } @else {
+                  <i class="fa-solid fa-check"></i>
+                  <span>Guardar</span>
+                }
+              </button>
+            </form>
+          </div>
+
+          @if (phoneForm.get('phone_number')?.invalid && phoneForm.get('phone_number')?.touched) {
+            <span class="text-red-600 text-[11px] font-medium mt-2 block">
+              <i class="fa-solid fa-circle-exclamation mr-1"></i> Debe ser un número de 10 dígitos numéricos.
+            </span>
+          }
+          @if (phoneSuccessMessage) {
+            <span class="text-emerald-700 text-xs font-semibold mt-2 block">
+              <i class="fa-solid fa-circle-check mr-1"></i> {{ phoneSuccessMessage }}
+            </span>
+          }
+          @if (phoneErrorMessage) {
+            <span class="text-red-600 text-xs font-semibold mt-2 block">
+              <i class="fa-solid fa-triangle-exclamation mr-1"></i> {{ phoneErrorMessage }}
+            </span>
+          }
+        </div>
+      }
+
       @if (!isDriver) {
         <div class="bg-[#F4F8FC] border border-blue-100 rounded-2xl p-4 sm:p-5 flex items-start sm:items-center gap-4 mb-8">
           <div class="w-11 h-11 rounded-xl bg-white text-[#00468C] shadow-sm flex items-center justify-center text-lg shrink-0">

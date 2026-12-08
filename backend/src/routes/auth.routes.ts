@@ -1,8 +1,9 @@
 import { Router } from "express";
 import { AuthController } from "../controllers/auth.controller.js";
-import { 
+import {
   registerUserValidator,
   loginValidator,
+  updatePhoneValidator,
 } from "../validators/auth.validator.js";
 import { validate } from "../middlewares/validateData.js";
 import { verifyToken, requireDriver } from "../middlewares/auth.middleware.js";
@@ -27,9 +28,15 @@ export class AuthRoutes {
       authController.loginUser,
     );
 
-    router.get("/me", verifyToken, (req, res) => {
-      res.status(200).json({ user: req.user });
-    });
+    router.get("/me", verifyToken, authController.getProfile);
+
+    router.patch(
+      "/phone",
+      verifyToken,
+      updatePhoneValidator,
+      validate,
+      authController.updatePhone,
+    );
 
     router.get("/driver-check", verifyToken, requireDriver, (req, res) => {
       res.status(200).json({

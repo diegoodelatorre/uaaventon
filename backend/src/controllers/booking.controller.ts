@@ -30,7 +30,7 @@ export class BookingController {
           .json({ message: "Ya tienes un asiento reservado en este viaje" });
       }
 
-      console.error(error);
+      console.error("Error en createBooking:", error);
       res.status(500).json({ message: "Error interno del servidor" });
     }
   }

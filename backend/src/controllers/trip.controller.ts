@@ -35,7 +35,7 @@ export class TripController {
 
       res.status(201).json({ message: "Viaje publicado exitosamente" });
     } catch (error) {
-      console.error(error);
+      console.error("Error en publishTrip:", error);
       res.status(500).json({ message: "Error interno del servidor" });
     }
   }
@@ -62,7 +62,7 @@ export class TripController {
 
       return res.status(200).json(trips);
     } catch (error) {
-      console.error(error);
+      console.error("Error en searchTrips:", error);
       return res.status(500).json({ message: "Error interno del servidor" });
     }
   }
@@ -94,7 +94,7 @@ export class TripController {
 
       return res.status(200).json(trip);
     } catch (error) {
-      console.error(error);
+      console.error("Error en getTripById:", error);
       return res.status(500).json({ message: "Error interno del servidor" });
     }
   }
