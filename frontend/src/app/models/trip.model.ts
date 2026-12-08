@@ -11,6 +11,7 @@ export interface TripDriver {
   first_name: string;
   last_name: string;
   driver_rating: string;
+  phone_number?: string | null;
 }
 
 export interface TripVehicle {
@@ -19,6 +20,21 @@ export interface TripVehicle {
   year: number;
   color: string;
   license_plate: string;
+}
+
+export interface TripPassengerUser {
+  id: number;
+  first_name: string;
+  last_name: string;
+  passenger_rating: string;
+  phone_number?: string | null;
+}
+
+export interface TripPassengerItem {
+  trip_id: number;
+  user_id: number;
+  request_status: 'pending' | 'accepted' | 'rejected' | 'canceled';
+  passenger: TripPassengerUser;
 }
 
 export interface Trip {
@@ -34,4 +50,7 @@ export interface Trip {
   status: 'scheduled' | 'in_progress' | 'completed' | 'canceled';
   driver?: TripDriver;
   vehicle?: TripVehicle;
+  is_booked?: boolean;
+  is_owner?: boolean;
+  passengers?: TripPassengerItem[];
 }
