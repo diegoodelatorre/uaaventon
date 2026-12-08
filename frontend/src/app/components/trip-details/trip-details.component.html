@@ -163,7 +163,7 @@
                     </a>
                   } @else if (isBooked && !trip.driver.phone_number) {
                     <p class="text-[11px] text-slate-500 flex items-center gap-1.5">
-                      <i class="fa-regular fa-circle-info text-slate-400"></i>
+                      <i class="fa-solid fa-circle-info text-slate-400"></i>
                       <span>El conductor aún no registra su WhatsApp</span>
                     </p>
                   } @else if (!isBooked && !isOwner) {
@@ -230,7 +230,7 @@
           @if (isOwner) {
             <div class="bg-[#F4F8FC] border border-blue-200 rounded-xl p-4 space-y-3 text-center">
               <div class="text-xs font-bold text-[#00468C] flex items-center justify-center gap-2">
-                <i class="fa-solid fa-steering-wheel"></i>
+                <i class="fa-solid fa-car"></i>
                 <i class="fa-solid fa-car"></i>
                 <span>Eres el conductor de este viaje</span>
               </div>
