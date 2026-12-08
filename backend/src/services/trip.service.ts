@@ -53,7 +53,6 @@ export class TripService {
       total_seats: Number(tripData.total_seats),
       available_seats: Number(tripData.available_seats ?? tripData.total_seats),
       price_per_seat: Number(tripData.price_per_seat),
-      // Aquí usamos new Date() directamente como pide la regla
       departure_datetime: new Date(tripData.departure_datetime), 
     });
   }
