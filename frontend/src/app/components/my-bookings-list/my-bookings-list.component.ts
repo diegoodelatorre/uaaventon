@@ -4,17 +4,21 @@ import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { BookingService } from '../../services/booking.service';
 import { MyBooking, CancelResponse } from '../../models/booking.model';
+import { RatingService } from '../../services/rating.service';
+import { GivenRating } from '../../models/rating.model';
+import { StarRatingComponent } from '../../shared/star-rating/star-rating.component';
 
 @Component({
   selector: 'app-my-bookings-list',
   standalone: true,
-  imports: [DatePipe, CurrencyPipe, RouterLink],
+  imports: [DatePipe, CurrencyPipe, RouterLink, StarRatingComponent],
   templateUrl: './my-bookings-list.component.html',
   styleUrl: './my-bookings-list.component.css'
 })
 export class MyBookingsListComponent implements OnInit {
   private readonly bookingService = inject(BookingService);
 
+  private readonly ratingService = inject(RatingService);
   bookings: MyBooking[] = [];
   isLoading = true;
   errorMessage = '';
@@ -22,11 +26,32 @@ export class MyBookingsListComponent implements OnInit {
   feedbackMessage = '';
   feedbackIsWarning = false;
 
+  ratedTripsMap: Partial<Record<number, number>> = {};
   bookingToCancel: MyBooking | null = null;
   isCanceling = false;
 
   ngOnInit(): void {
     this.loadBookings();
+    this.loadGivenRatings();
+  }
+
+  loadGivenRatings(): void {
+    this.ratingService.getMyGivenRatings().subscribe({
+      next: (ratings: GivenRating[]) => {
+        const map: Partial<Record<number, number>> = {};
+        for (const rating of ratings) {
+          map[rating.trip_id] = rating.score;
+        }
+        this.ratedTripsMap = map;
+      },
+      error: () => {
+        this.ratedTripsMap = {};
+      }
+    });
+  }
+
+  onTripRated(event: { tripId: number; score: number }): void {
+    this.ratedTripsMap = { ...this.ratedTripsMap, [event.tripId]: event.score };
   }
 
   loadBookings(): void {
