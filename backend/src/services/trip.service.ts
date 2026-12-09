@@ -1,5 +1,12 @@
 import { Op, type InferAttributes, type WhereOptions } from "sequelize";
-import { Trip, TripPassenger, User, Vehicle, type ITrip } from "../models/index.js";
+import sequelize from "../conf/db.js";
+import {
+  Trip,
+  TripPassenger,
+  User,
+  Vehicle,
+  type ITrip,
+} from "../models/index.js";
 
 const TRIP_PUBLIC_ATTRIBUTES = [
   "id",
@@ -26,6 +33,16 @@ const SAFE_INCLUDES = [
     attributes: ["make", "model", "year", "color", "license_plate"],
   },
 ];
+
+export class TripError extends Error {
+  public readonly statusCode: number;
+
+  constructor(statusCode: number, message: string) {
+    super(message);
+    this.name = "TripError";
+    this.statusCode = statusCode;
+  }
+}
 
 export class TripService {
   public async verifyDriverStatus(driver_id: number): Promise<User | null> {
@@ -161,5 +178,135 @@ export class TripService {
       is_owner,
       is_booked,
     };
+  }
+
+  public async getMyPublishedTrips(driverId: number): Promise<Trip[]> {
+    return await Trip.findAll({
+      where: {
+        driver_id: driverId,
+        is_enabled: true,
+      },
+      attributes: [...TRIP_PUBLIC_ATTRIBUTES],
+      include: [
+        {
+          model: Vehicle,
+          as: "vehicle",
+          attributes: ["make", "model", "year", "color", "license_plate"],
+        },
+        {
+          model: TripPassenger,
+          as: "passengers",
+          where: {
+            request_status: "accepted",
+            is_enabled: true,
+          },
+          required: false,
+          attributes: ["trip_id", "user_id", "request_status"],
+          include: [
+            {
+              model: User,
+              as: "passenger",
+              attributes: [
+                "id",
+                "first_name",
+                "last_name",
+                "passenger_rating",
+                "phone_number",
+              ],
+            },
+          ],
+        },
+      ],
+      order: [["departure_datetime", "DESC"]],
+    });
+  }
+
+  public async completeTrip(tripId: number, driverId: number): Promise<void> {
+    const trip = await Trip.findByPk(tripId);
+
+    if (!trip) {
+      throw new TripError(404, "Viaje no encontrado");
+    }
+
+    if (trip.driver_id !== driverId) {
+      throw new TripError(403, "No tienes permiso para finalizar este viaje");
+    }
+
+    if (trip.status !== "scheduled" && trip.status !== "in_progress") {
+      throw new TripError(
+        400,
+        "Este viaje no puede finalizarse en su estado actual"
+      );
+    }
+
+    const minCompleteTime =
+      new Date(trip.departure_datetime).getTime() + 20 * 60 * 1000;
+    if (Date.now() < minCompleteTime) {
+      throw new TripError(
+        400,
+        "Solo puedes finalizar el viaje después de 20 minutos de la hora de salida"
+      );
+    }
+
+    await trip.update({ status: "completed" });
+  }
+
+  public async cancelTrip(
+    tripId: number,
+    driverId: number
+  ): Promise<{ message: string; penalty_applied: boolean }> {
+    return await sequelize.transaction(async (t) => {
+      const trip = await Trip.findByPk(tripId, {
+        transaction: t,
+        lock: t.LOCK.UPDATE,
+      });
+
+      if (!trip) {
+        throw new TripError(404, "Viaje no encontrado");
+      }
+
+      if (trip.driver_id !== driverId) {
+        throw new TripError(403, "No tienes permiso para cancelar este viaje");
+      }
+
+      if (trip.status !== "scheduled") {
+        throw new TripError(400, "Solo se pueden cancelar viajes programados");
+      }
+
+      // No se borran ni alteran los registros de trip_passengers para que el pasajero vea el estado canceled
+      await trip.update({ status: "canceled" }, { transaction: t });
+
+      const msUntilDeparture =
+        new Date(trip.departure_datetime).getTime() - Date.now();
+      const twoHoursMs = 2 * 60 * 60 * 1000;
+
+      if (msUntilDeparture < twoHoursMs) {
+        const driver = await User.findByPk(driverId, {
+          transaction: t,
+          lock: t.LOCK.UPDATE,
+        });
+
+        if (driver) {
+          const penalizedRating = Number(
+            Math.max(0, Number(driver.driver_rating) - 0.5).toFixed(2)
+          );
+          await driver.update(
+            { driver_rating: penalizedRating },
+            { transaction: t }
+          );
+        }
+
+        return {
+          message:
+            "Viaje cancelado. Se aplicó una penalización de 0.5 estrellas por cancelar con menos de 2 horas de anticipación.",
+          penalty_applied: true,
+        };
+      }
+
+      return {
+        message: "Viaje cancelado exitosamente",
+        penalty_applied: false,
+      };
+    });
   }
 }
