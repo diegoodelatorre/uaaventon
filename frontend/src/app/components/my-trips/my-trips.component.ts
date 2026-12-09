@@ -3,11 +3,12 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { NavbarComponent } from '../../shared/navbar/navbar.component';
 import { MyBookingsListComponent } from '../my-bookings-list/my-bookings-list.component';
+import { MyPublishedTripsListComponent } from '../my-published-trips-list/my-published-trips-list.component';
 
 @Component({
   selector: 'app-my-trips',
   standalone: true,
-  imports: [RouterLink, NavbarComponent, MyBookingsListComponent],
+  imports: [RouterLink, NavbarComponent, MyBookingsListComponent, MyPublishedTripsListComponent],
   templateUrl: './my-trips.component.html',
   styleUrl: './my-trips.component.css'
 })

@@ -27,7 +27,6 @@
       }
     </div>
 
-    <!-- Pestañas -->
     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-1.5 inline-flex flex-wrap gap-1.5 mb-8">
       <button
         type="button"
@@ -60,22 +59,10 @@
       }
     </div>
 
-    <!-- Contenido de pestaña activa -->
     @if (activeTab === 'bookings') {
       <app-my-bookings-list />
     } @else if (activeTab === 'published') {
-      <div>
-        <!-- US17_PUBLISHED_TRIPS_SLOT -->
-        <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
-          <div class="w-14 h-14 bg-[#F4F8FC] text-[#00468C] rounded-full flex items-center justify-center mx-auto mb-3 text-xl">
-            <i class="fa-solid fa-route"></i>
-          </div>
-          <h2 class="text-base font-extrabold text-slate-900 mb-1">Viajes Publicados</h2>
-          <p class="text-xs text-slate-500">
-            Aquí se mostrará la gestión de tus viajes publicados como conductor.
-          </p>
-        </div>
-      </div>
+      <app-my-published-trips-list />
     }
   </main>
 
