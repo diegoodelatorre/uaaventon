@@ -7,6 +7,28 @@ export const publishTripValidator = [
   body("destination_point")
     .notEmpty()
     .withMessage("El punto de destino es obligatorio"),
+  body("destination_lat")
+    .optional({ values: "null" })
+    .isFloat({ min: -90, max: 90 })
+    .withMessage("La latitud del destino debe estar entre -90 y 90"),
+  body("destination_lng")
+    .optional({ values: "null" })
+    .isFloat({ min: -180, max: 180 })
+    .withMessage("La longitud del destino debe estar entre -180 y 180"),
+  body("destination_lat").custom((value, { req }) => {
+    const hasLat = value !== undefined && value !== null && value !== "";
+    const hasLng =
+      req.body.destination_lng !== undefined &&
+      req.body.destination_lng !== null &&
+      req.body.destination_lng !== "";
+
+    if (hasLat !== hasLng) {
+      throw new Error(
+        "Debes proporcionar tanto la latitud como la longitud del destino"
+      );
+    }
+    return true;
+  }),
   body("total_seats")
     .isInt({ min: 1, max: 8 })
     .withMessage("Los asientos deben ser entre 1 y 8"),

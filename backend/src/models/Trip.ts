@@ -13,6 +13,8 @@ export interface ITrip {
   vehicle_id: number;
   origin_point: string;
   destination_point: string;
+  destination_lat?: number | null | undefined;
+  destination_lng?: number | null | undefined;
   total_seats: number;
   available_seats?: number | undefined;
   price_per_seat: number;

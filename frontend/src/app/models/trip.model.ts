@@ -1,6 +1,8 @@
 export interface TripRequest {
   origin_point: string;
   destination_point: string;
+  destination_lat?: number | null;
+  destination_lng?: number | null;
   total_seats: number;
   price_per_seat: number;
   departure_datetime: string;
@@ -43,6 +45,8 @@ export interface Trip {
   vehicle_id: number;
   origin_point: string;
   destination_point: string;
+  destination_lat?: number | string | null;
+  destination_lng?: number | string | null;
   total_seats: number;
   available_seats: number;
   price_per_seat: string;

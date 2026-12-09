@@ -126,6 +126,14 @@
             </div>
           </div>
         </div>
+
+        <div class="mt-6 pt-6 border-t border-slate-100">
+          <app-map-destination-picker
+            [resetTrigger]="mapResetCounter"
+            (destinationSelected)="onDestinationSelected($event)"
+            (destinationCleared)="onDestinationCleared()"
+          />
+        </div>
       </section>
 
       <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 sm:p-8">
