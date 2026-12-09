@@ -7,11 +7,12 @@ import { TripService } from '../../services/trip.service';
 import { BookingService } from '../../services/booking.service';
 import { Trip } from '../../models/trip.model';
 import { ApiResponse } from '../../models/api-response.model';
+import { TripMapViewerComponent } from '../../shared/trip-map-viewer/trip-map-viewer.component';
 
 @Component({
   selector: 'app-trip-details',
   standalone: true,
-  imports: [DatePipe, RouterLink, NavbarComponent],
+  imports: [DatePipe, RouterLink, NavbarComponent, TripMapViewerComponent],
   templateUrl: './trip-details.component.html'
 })
 export class TripDetailsComponent implements OnInit {
@@ -131,5 +132,26 @@ export class TripDetailsComponent implements OnInit {
         this.errorMessage = err.error?.message || 'Ocurrió un error al reservar tu asiento.';
       }
     });
+  }
+
+  get destinationCoords(): { lat: number; lng: number } | null {
+    if (
+      !this.trip ||
+      this.trip.destination_lat === null ||
+      this.trip.destination_lat === undefined ||
+      this.trip.destination_lng === null ||
+      this.trip.destination_lng === undefined
+    ) {
+      return null;
+    }
+
+    const lat = Number(this.trip.destination_lat);
+    const lng = Number(this.trip.destination_lng);
+
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+      return null;
+    }
+
+    return { lat, lng };
   }
 }

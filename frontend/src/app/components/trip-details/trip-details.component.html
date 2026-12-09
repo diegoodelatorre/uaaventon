@@ -124,6 +124,15 @@
             </div>
           </section>
 
+          <!-- Mapa del destino -->
+          @if (destinationCoords; as coords) {
+            <app-trip-map-viewer
+              [lat]="coords.lat"
+              [lng]="coords.lng"
+              [destinationLabel]="trip.destination_point"
+            />
+          }
+
           <!-- Tarjeta de Conductor y Vehículo -->
           <section class="grid grid-cols-1 sm:grid-cols-2 gap-6">
 

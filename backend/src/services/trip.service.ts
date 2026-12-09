@@ -14,6 +14,8 @@ const TRIP_PUBLIC_ATTRIBUTES = [
   "vehicle_id",
   "origin_point",
   "destination_point",
+  "destination_lat",
+  "destination_lng",
   "total_seats",
   "available_seats",
   "price_per_seat",
@@ -67,10 +69,18 @@ export class TripService {
       vehicle_id: Number(tripData.vehicle_id),
       origin_point: tripData.origin_point,
       destination_point: tripData.destination_point,
+      destination_lat:
+        tripData.destination_lat !== undefined && tripData.destination_lat !== null
+          ? Number(tripData.destination_lat)
+          : null,
+      destination_lng:
+        tripData.destination_lng !== undefined && tripData.destination_lng !== null
+          ? Number(tripData.destination_lng)
+          : null,
       total_seats: Number(tripData.total_seats),
       available_seats: Number(tripData.available_seats ?? tripData.total_seats),
       price_per_seat: Number(tripData.price_per_seat),
-      departure_datetime: new Date(tripData.departure_datetime), 
+      departure_datetime: new Date(tripData.departure_datetime),
     });
   }
 
