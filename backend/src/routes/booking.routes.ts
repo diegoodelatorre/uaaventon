@@ -10,6 +10,8 @@ export class BookingRoutes {
   static get router(): Router {
     const router = Router();
 
+    router.get("/my-bookings", verifyToken, bookingController.getMyBookings);
+
     router.post(
       "/",
       verifyToken,
@@ -17,6 +19,8 @@ export class BookingRoutes {
       validate,
       bookingController.createBooking,
     );
+
+    router.delete("/:tripId", verifyToken, bookingController.cancelBooking);
 
     return router;
   }

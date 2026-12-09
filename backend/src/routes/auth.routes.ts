@@ -7,6 +7,7 @@ import {
 } from "../validators/auth.validator.js";
 import { validate } from "../middlewares/validateData.js";
 import { verifyToken, requireDriver } from "../middlewares/auth.middleware.js";
+import { verifyEmailValidator, resendVerificationValidator } from "../validators/auth.validator.js";
 
 const authController = new AuthController();
 
@@ -44,6 +45,20 @@ export class AuthRoutes {
         user: req.user,
       });
     });
+
+    router.post(
+      "/verify-email",
+      verifyEmailValidator,
+      validate,
+      authController.verifyEmail,
+    );
+
+    router.post(
+      "/resend-verification",
+      resendVerificationValidator,
+      validate,
+      authController.resendVerification,
+    );
 
     return router;
   }

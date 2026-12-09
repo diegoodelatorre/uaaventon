@@ -14,6 +14,9 @@ CREATE TABLE users (
     is_driver BOOLEAN DEFAULT FALSE,
     license_number VARCHAR(50) NULL,
     is_enabled BOOLEAN DEFAULT TRUE,
+    is_verified BOOLEAN DEFAULT FALSE,
+    verification_token VARCHAR(255) NULL,
+    verification_expires DATETIME DEFAULT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
@@ -62,4 +65,18 @@ CREATE TABLE trip_passengers (
     PRIMARY KEY (trip_id, user_id),
     FOREIGN KEY (trip_id) REFERENCES trips(id),
     FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS ratings (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    trip_id INT NOT NULL,
+    rater_id INT NOT NULL,
+    rated_user_id INT NOT NULL,
+    score TINYINT NOT NULL CHECK (score BETWEEN 1 AND 5),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY unique_trip_rating (trip_id, rater_id, rated_user_id),
+    FOREIGN KEY (trip_id) REFERENCES trips(id),
+    FOREIGN KEY (rater_id) REFERENCES users(id),
+    FOREIGN KEY (rated_user_id) REFERENCES users(id)
 );

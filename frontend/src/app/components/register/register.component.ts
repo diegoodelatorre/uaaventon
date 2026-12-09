@@ -1,7 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnDestroy, inject } from '@angular/core';
 import { NonNullableFormBuilder, Validators, ReactiveFormsModule, AbstractControl, ValidationErrors } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { ApiResponse } from '../../models/api-response.model';
 
@@ -11,15 +11,22 @@ import { ApiResponse } from '../../models/api-response.model';
   imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './register.component.html'
 })
-export class RegisterComponent {
+export class RegisterComponent implements OnDestroy {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly authService = inject(AuthService);
-  private readonly router = inject(Router);
 
   successMessage = '';
   errorMessage = '';
   isLoading = false;
   showPassword = false;
+
+  registrationCompleted = false;
+  registeredEmail = '';
+  isResending = false;
+  resendMessage = '';
+  resendError = '';
+  resendCooldown = 0;
+  private cooldownTimer: ReturnType<typeof setInterval> | null = null;
 
   registerForm = this.fb.group({
     first_name: ['', Validators.required],
@@ -28,6 +35,12 @@ export class RegisterComponent {
     phone_number: ['', [Validators.required, Validators.pattern(/^\d{10}$/)]],
     password: ['', [Validators.required, Validators.minLength(8)]]
   });
+
+  ngOnDestroy(): void {
+    if (this.cooldownTimer) {
+      clearInterval(this.cooldownTimer);
+    }
+  }
 
   uaaEmailValidator(control: AbstractControl): ValidationErrors | null {
     const email = control.value as string;
@@ -49,16 +62,16 @@ export class RegisterComponent {
       this.errorMessage = '';
       this.successMessage = '';
 
-      this.authService.register(this.registerForm.getRawValue()).subscribe({
+      const payload = this.registerForm.getRawValue();
+      this.authService.register(payload).subscribe({
         next: (res: ApiResponse) => {
           this.isLoading = false;
-          this.successMessage = res.message || 'Registro exitoso. Redirigiendo al inicio de sesión...';
-          this.errorMessage = '';
+          this.registeredEmail = payload.uaa_email;
+          this.registrationCompleted = true;
+          this.successMessage =
+            res.message || 'Revisa tu correo institucional para verificar tu cuenta.';
           this.registerForm.reset();
-
-          setTimeout(() => {
-            this.router.navigate(['/login']);
-          }, 1500);
+          this.startCooldown();
         },
         error: (err: HttpErrorResponse) => {
           this.isLoading = false;
@@ -69,5 +82,37 @@ export class RegisterComponent {
     } else {
       this.registerForm.markAllAsTouched();
     }
+  }
+
+  onResendEmail(): void {
+    if (!this.registeredEmail || this.isResending || this.resendCooldown > 0) return;
+
+    this.isResending = true;
+    this.resendMessage = '';
+    this.resendError = '';
+
+    this.authService.resendVerification({ uaa_email: this.registeredEmail }).subscribe({
+      next: (res: ApiResponse) => {
+        this.isResending = false;
+        this.resendMessage = res.message || 'Nuevo correo de verificación enviado.';
+        this.startCooldown();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.isResending = false;
+        this.resendError = err.error?.message || 'No se pudo reenviar el correo.';
+      }
+    });
+  }
+
+  private startCooldown(): void {
+    if (this.cooldownTimer) clearInterval(this.cooldownTimer);
+    this.resendCooldown = 60;
+    this.cooldownTimer = setInterval(() => {
+      this.resendCooldown--;
+      if (this.resendCooldown <= 0 && this.cooldownTimer) {
+        clearInterval(this.cooldownTimer);
+        this.cooldownTimer = null;
+      }
+    }, 1000);
   }
 }

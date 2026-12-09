@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { TripService } from "../services/trip.service.js";
+import { TripService, TripError } from "../services/trip.service.js";
 
 const tripService = new TripService();
 
@@ -42,6 +42,11 @@ export class TripController {
 
   public async searchTrips(req: Request, res: Response) {
     try {
+      const currentUserId = req.user?.id;
+      if (!currentUserId) {
+        return res.status(401).json({ message: "Usuario no autenticado" });
+      }
+
       const origin =
         typeof req.query.origin === "string" ? req.query.origin : undefined;
       const destination =
@@ -49,7 +54,11 @@ export class TripController {
           ? req.query.destination
           : undefined;
 
-      const trips = await tripService.searchTrips(origin, destination);
+      const trips = await tripService.searchTrips(
+        currentUserId,
+        origin,
+        destination,
+      );
 
       return res.status(200).json(trips);
     } catch (error) {
@@ -60,14 +69,24 @@ export class TripController {
 
   public async getTripById(req: Request, res: Response) {
     try {
+      const currentUserId = req.user?.id;
+      if (!currentUserId) {
+        return res.status(401).json({ message: "Usuario no autenticado" });
+      }
+
       const rawId = req.params.id;
       const tripId = Number(rawId);
 
-      if (!rawId || Number.isNaN(tripId) || !Number.isInteger(tripId) || tripId <= 0) {
+      if (
+        !rawId ||
+        Number.isNaN(tripId) ||
+        !Number.isInteger(tripId) ||
+        tripId <= 0
+      ) {
         return res.status(400).json({ message: "ID de viaje inválido" });
       }
 
-      const trip = await tripService.getTripById(tripId);
+      const trip = await tripService.getTripById(tripId, currentUserId);
 
       if (!trip) {
         return res.status(404).json({ message: "Viaje no encontrado" });
@@ -76,6 +95,79 @@ export class TripController {
       return res.status(200).json(trip);
     } catch (error) {
       console.error("Error en getTripById:", error);
+      return res.status(500).json({ message: "Error interno del servidor" });
+    }
+  }
+
+  public async getMyPublishedTrips(req: Request, res: Response) {
+    try {
+      const driverId = req.user?.id;
+      if (!driverId) {
+        return res.status(401).json({ message: "Usuario no autenticado" });
+      }
+
+      const trips = await tripService.getMyPublishedTrips(driverId);
+      return res.status(200).json(trips);
+    } catch (error) {
+      console.error("Error en getMyPublishedTrips:", error);
+      return res.status(500).json({ message: "Error interno del servidor" });
+    }
+  }
+
+  public async completeTrip(req: Request, res: Response) {
+    try {
+      const driverId = req.user?.id;
+      if (!driverId) {
+        return res.status(401).json({ message: "Usuario no autenticado" });
+      }
+
+      const rawId = req.params.id;
+      const tripId = Number(rawId);
+      if (
+        !rawId ||
+        Number.isNaN(tripId) ||
+        !Number.isInteger(tripId) ||
+        tripId <= 0
+      ) {
+        return res.status(400).json({ message: "ID de viaje inválido" });
+      }
+
+      await tripService.completeTrip(tripId, driverId);
+      return res.status(200).json({ message: "Viaje finalizado exitosamente" });
+    } catch (error: unknown) {
+      if (error instanceof TripError) {
+        return res.status(error.statusCode).json({ message: error.message });
+      }
+      console.error("Error en completeTrip:", error);
+      return res.status(500).json({ message: "Error interno del servidor" });
+    }
+  }
+
+  public async cancelTrip(req: Request, res: Response) {
+    try {
+      const driverId = req.user?.id;
+      if (!driverId) {
+        return res.status(401).json({ message: "Usuario no autenticado" });
+      }
+
+      const rawId = req.params.id;
+      const tripId = Number(rawId);
+      if (
+        !rawId ||
+        Number.isNaN(tripId) ||
+        !Number.isInteger(tripId) ||
+        tripId <= 0
+      ) {
+        return res.status(400).json({ message: "ID de viaje inválido" });
+      }
+
+      const result = await tripService.cancelTrip(tripId, driverId);
+      return res.status(200).json(result);
+    } catch (error: unknown) {
+      if (error instanceof TripError) {
+        return res.status(error.statusCode).json({ message: error.message });
+      }
+      console.error("Error en cancelTrip:", error);
       return res.status(500).json({ message: "Error interno del servidor" });
     }
   }

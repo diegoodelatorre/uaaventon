@@ -38,3 +38,23 @@ export const updatePhoneValidator = [
     .matches(/^\d{10}$/)
     .withMessage("El número de teléfono debe tener exactamente 10 dígitos")
 ];
+
+export const verifyEmailValidator = [
+  body("token")
+    .isString()
+    .trim()
+    .notEmpty()
+    .withMessage("El token de verificación es obligatorio"),
+];
+
+export const resendVerificationValidator = [
+  body("uaa_email")
+    .isEmail()
+    .withMessage("Debe ser un correo válido")
+    .custom((value) => {
+      if (!value.endsWith("@edu.uaa.mx")) {
+        throw new Error("El correo debe ser institucional (@edu.uaa.mx)");
+      }
+      return true;
+    }),
+];

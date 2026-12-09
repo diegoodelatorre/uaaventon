@@ -3,6 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { TripRequest, Trip } from '../models/trip.model';
 import { ApiResponse } from '../models/api-response.model';
+import { CancelResponse } from '../models/booking.model';
 import { environment } from '../../environments/environment';
 
 @Injectable({
@@ -29,5 +30,17 @@ export class TripService {
 
   getTripById(id: number): Observable<Trip> {
     return this.http.get<Trip>(`${this.apiUrl}/${id}`);
+  }
+
+  getMyPublishedTrips(): Observable<Trip[]> {
+    return this.http.get<Trip[]>(`${this.apiUrl}/my-trips`);
+  }
+
+  completeTrip(tripId: number): Observable<ApiResponse> {
+    return this.http.patch<ApiResponse>(`${this.apiUrl}/${tripId}/complete`, {});
+  }
+
+  cancelTrip(tripId: number): Observable<CancelResponse> {
+    return this.http.patch<CancelResponse>(`${this.apiUrl}/${tripId}/cancel`, {});
   }
 }

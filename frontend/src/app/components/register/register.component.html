@@ -79,145 +79,193 @@
         </p>
       </div>
 
-      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="space-y-5">
-        
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-bold text-slate-800 mb-2">Nombre(s)</label>
-            <div class="relative flex items-center">
-              <i class="fa-regular fa-user absolute left-4 text-slate-400 text-sm pointer-events-none"></i>
-              <input 
-                formControlName="first_name" 
-                type="text" 
-                placeholder="Tu nombre"
-                class="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0052A5] focus:ring-2 focus:ring-[#0052A5]/15 transition-all"
-              >
+      @if (registrationCompleted) {
+        <div class="bg-[#F4F8FC] border border-blue-100 rounded-2xl p-6 sm:p-7 text-center space-y-4">
+          <div class="w-14 h-14 rounded-2xl bg-white text-[#00468C] shadow-xs flex items-center justify-center text-2xl mx-auto">
+            <i class="fa-regular fa-envelope-open"></i>
+          </div>
+          <h3 class="text-xl font-extrabold text-slate-900">¡Revisa tu correo institucional!</h3>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Enviamos un enlace de activación a <strong class="text-slate-900">{{ registeredEmail }}</strong>.
+            Ábrelo para confirmar tu cuenta antes de iniciar sesión (revisa también tu carpeta de correo no deseado).
+          </p>
+
+          @if (resendMessage) {
+            <div class="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium rounded-xl">
+              <i class="fa-solid fa-circle-check mr-1"></i> {{ resendMessage }}
             </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-800 mb-2">Apellidos</label>
-            <div class="relative flex items-center">
-              <i class="fa-regular fa-user absolute left-4 text-slate-400 text-sm pointer-events-none"></i>
-              <input 
-                formControlName="last_name" 
-                type="text" 
-                placeholder="Tus apellidos"
-                class="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0052A5] focus:ring-2 focus:ring-[#0052A5]/15 transition-all"
-              >
+          }
+          @if (resendError) {
+            <div class="p-3 bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded-xl">
+              <i class="fa-solid fa-triangle-exclamation mr-1"></i> {{ resendError }}
             </div>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-800 mb-2">Correo electrónico institucional</label>
-          <div class="relative flex items-center">
-            <i class="fa-regular fa-envelope absolute left-4 text-slate-400 text-sm pointer-events-none"></i>
-            <input 
-              formControlName="uaa_email" 
-              type="email" 
-              placeholder="ejemplo@edu.uaa.mx"
-              class="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0052A5] focus:ring-2 focus:ring-[#0052A5]/15 transition-all"
-            >
-          </div>
-          @if (registerForm.get('uaa_email')?.hasError('nonInstitutionalEmail') && registerForm.get('uaa_email')?.touched) {
-            <span class="text-red-500 text-xs font-medium mt-1.5 block">
-              <i class="fa-solid fa-circle-exclamation mr-1"></i> Debe ser un correo &#64;edu.uaa.mx
-            </span>
           }
-          <small class="text-[11px] text-slate-400 mt-1.5 block">
-            Utilizaremos este correo para notificaciones relacionadas con tus viajes.
-          </small>
-        </div>
 
-        <div>
-          <label class="block text-xs font-bold text-slate-800 mb-2">Número de celular (WhatsApp)</label>
-          <div class="relative flex items-center">
-            <i class="fa-solid fa-phone absolute left-4 text-slate-400 text-sm pointer-events-none"></i>
-            <input 
-              formControlName="phone_number" 
-              type="tel" 
-              maxlength="10"
-              inputmode="numeric"
-              placeholder="4491234567"
-              class="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0052A5] focus:ring-2 focus:ring-[#0052A5]/15 transition-all"
-              [class.border-red-500]="registerForm.get('phone_number')?.invalid && registerForm.get('phone_number')?.touched"
-            >
-          </div>
-          @if (registerForm.get('phone_number')?.invalid && registerForm.get('phone_number')?.touched) {
-            <span class="text-red-500 text-xs font-medium mt-1.5 block">
-              <i class="fa-solid fa-circle-exclamation mr-1"></i> Ingresa un número válido de 10 dígitos sin espacios ni guiones.
-            </span>
-          }
-          <small class="text-[11px] text-slate-400 mt-1.5 block">
-            Solo se compartirá cuando confirmes un viaje con otro estudiante.
-          </small>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-800 mb-2">Contraseña</label>
-          <div class="relative flex items-center">
-            <i class="fa-solid fa-lock absolute left-4 text-slate-400 text-sm pointer-events-none"></i>
-            <input 
-              formControlName="password" 
-              [type]="showPassword ? 'text' : 'password'" 
-              placeholder="Mínimo 8 caracteres"
-              class="w-full pl-11 pr-11 py-3 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0052A5] focus:ring-2 focus:ring-[#0052A5]/15 transition-all"
-            >
+          <div class="pt-2 flex flex-col gap-3">
             <button
               type="button"
-              (click)="togglePasswordVisibility()"
-              [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
-              class="absolute right-3.5 p-1 text-slate-400 hover:text-[#00468C] transition-colors focus:outline-none"
+              (click)="onResendEmail()"
+              [disabled]="isResending || resendCooldown > 0"
+              class="w-full bg-white hover:bg-slate-50 border border-slate-200 text-[#00468C] font-semibold py-3 px-4 rounded-xl text-xs transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <i class="fa-regular text-sm" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword"></i>
+              @if (isResending) {
+                <i class="fa-solid fa-circle-notch fa-spin mr-1.5"></i> Reenviando...
+              } @else if (resendCooldown > 0) {
+                Reenviar correo en {{ resendCooldown }}s
+              } @else {
+                <i class="fa-solid fa-paper-plane mr-1.5"></i> Reenviar correo de verificación
+              }
             </button>
-          </div>
-          @if (registerForm.get('password')?.hasError('minlength') && registerForm.get('password')?.touched) {
-            <span class="text-red-500 text-xs font-medium mt-1.5 block">
-              <i class="fa-solid fa-circle-exclamation mr-1"></i> La contraseña debe tener al menos 8 caracteres.
-            </span>
-          }
-        </div>
 
-        <div class="bg-[#F4F8FC] border border-blue-100/80 rounded-2xl p-4 flex items-start gap-4">
-          <div class="w-10 h-10 rounded-xl bg-white text-[#0052A5] shadow-sm flex items-center justify-center shrink-0 mt-0.5">
-            <i class="fa-solid fa-car text-base"></i>
+            <a
+              routerLink="/login"
+              class="w-full bg-[#00468C] hover:bg-[#00356B] text-white font-semibold py-3 px-4 rounded-xl text-xs shadow-sm transition-all"
+            >
+              Ir a iniciar sesión
+            </a>
           </div>
+        </div>
+      } @else {
+        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="space-y-5">
+        
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-800 mb-2">Nombre(s)</label>
+              <div class="relative flex items-center">
+                <i class="fa-regular fa-user absolute left-4 text-slate-400 text-sm pointer-events-none"></i>
+                <input 
+                  formControlName="first_name" 
+                  type="text" 
+                  placeholder="Tu nombre"
+                  class="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0052A5] focus:ring-2 focus:ring-[#0052A5]/15 transition-all"
+                >
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-800 mb-2">Apellidos</label>
+              <div class="relative flex items-center">
+                <i class="fa-regular fa-user absolute left-4 text-slate-400 text-sm pointer-events-none"></i>
+                <input 
+                  formControlName="last_name" 
+                  type="text" 
+                  placeholder="Tus apellidos"
+                  class="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0052A5] focus:ring-2 focus:ring-[#0052A5]/15 transition-all"
+                >
+              </div>
+            </div>
+          </div>
+
           <div>
-            <strong class="text-xs font-bold text-slate-900 block mb-1">¿También quieres conducir?</strong>
-            <p class="text-xs text-slate-500 leading-relaxed">
-              No necesitas decidirlo ahora. Podrás activar tu perfil de conductor y registrar tus vehículos desde tu perfil.
-            </p>
+            <label class="block text-xs font-bold text-slate-800 mb-2">Correo electrónico institucional</label>
+            <div class="relative flex items-center">
+              <i class="fa-regular fa-envelope absolute left-4 text-slate-400 text-sm pointer-events-none"></i>
+              <input 
+                formControlName="uaa_email" 
+                type="email" 
+                placeholder="ejemplo@edu.uaa.mx"
+                class="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0052A5] focus:ring-2 focus:ring-[#0052A5]/15 transition-all"
+              >
+            </div>
+            @if (registerForm.get('uaa_email')?.hasError('nonInstitutionalEmail') && registerForm.get('uaa_email')?.touched) {
+              <span class="text-red-500 text-xs font-medium mt-1.5 block">
+                <i class="fa-solid fa-circle-exclamation mr-1"></i> Debe ser un correo &#64;edu.uaa.mx
+              </span>
+            }
+            <small class="text-[11px] text-slate-400 mt-1.5 block">
+              Utilizaremos este correo para notificaciones relacionadas con tus viajes.
+            </small>
           </div>
-        </div>
 
-        <button 
-          type="submit" 
-          [disabled]="registerForm.invalid || isLoading" 
-          class="w-full bg-[#00468C] hover:bg-[#00356B] text-white font-semibold py-3.5 px-6 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-sm"
-        >
-          @if (isLoading) {
-            <i class="fa-solid fa-circle-notch fa-spin text-xs"></i>
-            <span>Creando cuenta...</span>
-          } @else {
-            <span>Crear mi cuenta</span>
-            <i class="fa-solid fa-arrow-right text-xs"></i>
+          <div>
+            <label class="block text-xs font-bold text-slate-800 mb-2">Número de celular (WhatsApp)</label>
+            <div class="relative flex items-center">
+              <i class="fa-solid fa-phone absolute left-4 text-slate-400 text-sm pointer-events-none"></i>
+              <input 
+                formControlName="phone_number" 
+                type="tel" 
+                maxlength="10"
+                inputmode="numeric"
+                placeholder="4491234567"
+                class="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0052A5] focus:ring-2 focus:ring-[#0052A5]/15 transition-all"
+                [class.border-red-500]="registerForm.get('phone_number')?.invalid && registerForm.get('phone_number')?.touched"
+              >
+            </div>
+            @if (registerForm.get('phone_number')?.invalid && registerForm.get('phone_number')?.touched) {
+              <span class="text-red-500 text-xs font-medium mt-1.5 block">
+                <i class="fa-solid fa-circle-exclamation mr-1"></i> Ingresa un número válido de 10 dígitos sin espacios ni guiones.
+              </span>
+            }
+            <small class="text-[11px] text-slate-400 mt-1.5 block">
+              Solo se compartirá cuando confirmes un viaje con otro estudiante.
+            </small>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-800 mb-2">Contraseña</label>
+            <div class="relative flex items-center">
+              <i class="fa-solid fa-lock absolute left-4 text-slate-400 text-sm pointer-events-none"></i>
+              <input 
+                formControlName="password" 
+                [type]="showPassword ? 'text' : 'password'" 
+                placeholder="Mínimo 8 caracteres"
+                class="w-full pl-11 pr-11 py-3 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0052A5] focus:ring-2 focus:ring-[#0052A5]/15 transition-all"
+              >
+              <button
+                type="button"
+                (click)="togglePasswordVisibility()"
+                [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                class="absolute right-3.5 p-1 text-slate-400 hover:text-[#00468C] transition-colors focus:outline-none"
+              >
+                <i class="fa-regular text-sm" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword"></i>
+              </button>
+            </div>
+            @if (registerForm.get('password')?.hasError('minlength') && registerForm.get('password')?.touched) {
+              <span class="text-red-500 text-xs font-medium mt-1.5 block">
+                <i class="fa-solid fa-circle-exclamation mr-1"></i> La contraseña debe tener al menos 8 caracteres.
+              </span>
+            }
+          </div>
+
+          <div class="bg-[#F4F8FC] border border-blue-100/80 rounded-2xl p-4 flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl bg-white text-[#0052A5] shadow-sm flex items-center justify-center shrink-0 mt-0.5">
+              <i class="fa-solid fa-car text-base"></i>
+            </div>
+            <div>
+              <strong class="text-xs font-bold text-slate-900 block mb-1">¿También quieres conducir?</strong>
+              <p class="text-xs text-slate-500 leading-relaxed">
+                No necesitas decidirlo ahora. Podrás activar tu perfil de conductor y registrar tus vehículos desde tu perfil.
+              </p>
+            </div>
+          </div>
+
+          <button 
+            type="submit" 
+            [disabled]="registerForm.invalid || isLoading" 
+            class="w-full bg-[#00468C] hover:bg-[#00356B] text-white font-semibold py-3.5 px-6 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+          >
+            @if (isLoading) {
+              <i class="fa-solid fa-circle-notch fa-spin text-xs"></i>
+              <span>Creando cuenta...</span>
+            } @else {
+              <span>Crear mi cuenta</span>
+              <i class="fa-solid fa-arrow-right text-xs"></i>
+            }
+          </button>
+
+          @if (successMessage) {
+            <div class="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium text-center rounded-xl">
+              <i class="fa-solid fa-circle-check mr-1"></i> {{ successMessage }}
+            </div>
           }
-        </button>
+          @if (errorMessage) {
+            <div class="p-3.5 bg-red-50 border border-red-200 text-red-700 text-xs font-medium text-center rounded-xl">
+              <i class="fa-solid fa-triangle-exclamation mr-1"></i> {{ errorMessage }}
+            </div>
+          }
 
-        @if (successMessage) {
-          <div class="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium text-center rounded-xl">
-            <i class="fa-solid fa-circle-check mr-1"></i> {{ successMessage }}
-          </div>
-        }
-        @if (errorMessage) {
-          <div class="p-3.5 bg-red-50 border border-red-200 text-red-700 text-xs font-medium text-center rounded-xl">
-            <i class="fa-solid fa-triangle-exclamation mr-1"></i> {{ errorMessage }}
-          </div>
-        }
-
-      </form>
+        </form>
+      }
 
       <p class="text-center text-xs text-slate-500 mt-8">
         ¿Ya tienes una cuenta? 

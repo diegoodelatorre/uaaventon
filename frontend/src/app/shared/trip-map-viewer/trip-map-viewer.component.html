@@ -1,0 +1,43 @@
+<div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 space-y-4">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-[#F4F8FC] text-[#00468C] flex items-center justify-center text-base shrink-0">
+        <i class="fa-solid fa-map-pin"></i>
+      </div>
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-[#0052A5] block">
+          UBICACIÓN DEL DESTINO
+        </span>
+        <h3 class="text-sm font-extrabold text-slate-900">{{ destinationLabel }}</h3>
+      </div>
+    </div>
+
+    <a
+      [href]="externalMapsUrl"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="bg-[#EEF4FA] hover:bg-blue-100/80 text-[#00468C] font-semibold text-xs py-2 px-3.5 rounded-xl transition-colors inline-flex items-center gap-1.5"
+    >
+      <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
+      <span>Abrir en Google Maps</span>
+    </a>
+  </div>
+
+  @if (mapError) {
+    <div class="p-4 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs text-slate-600 flex items-center gap-2.5">
+      <i class="fa-solid fa-map text-slate-400"></i>
+      <span>{{ mapError }}</span>
+    </div>
+  } @else {
+    <div class="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-100 h-64">
+      <div #mapContainer class="w-full h-full"></div>
+
+      @if (isLoadingMap) {
+        <div class="absolute inset-0 bg-slate-50/90 flex flex-col items-center justify-center gap-2 text-xs text-slate-500">
+          <i class="fa-solid fa-circle-notch fa-spin text-lg text-[#0052A5]"></i>
+          <span>Cargando mapa del destino...</span>
+        </div>
+      }
+    </div>
+  }
+</div>
