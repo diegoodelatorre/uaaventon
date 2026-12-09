@@ -21,6 +21,9 @@ export interface IUser {
   is_enabled?: boolean | undefined;
   created_at?: Date | undefined;
   updated_at?: Date | undefined;
+  is_verified?: boolean | undefined;
+  verification_token?: string | null | undefined;
+  verification_expires?: Date | null | undefined;
 }
 
 export class User extends Model<
@@ -40,6 +43,9 @@ export class User extends Model<
   declare is_enabled: CreationOptional<boolean>;
   declare created_at: CreationOptional<Date>;
   declare updated_at: CreationOptional<Date>;
+  declare is_verified: CreationOptional<boolean>;
+  declare verification_token: CreationOptional<string | null>;
+  declare verification_expires: CreationOptional<Date | null>;
 }
 
 User.init(
@@ -89,6 +95,18 @@ User.init(
     is_enabled: {
       type: DataTypes.BOOLEAN,
       defaultValue: true,
+    },
+    is_verified: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false,
+    },
+    verification_token: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+    },
+    verification_expires: {
+      type: DataTypes.DATE,
+      allowNull: true,
     },
     created_at: DataTypes.DATE,
     updated_at: DataTypes.DATE,

@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import request from "supertest";
 import bcrypt from "bcrypt";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -32,10 +33,11 @@ describe("Integration Tests - Authentication (/api/auth)", () => {
       );
     });
 
-    it("debería rechazar un usuario ya registrado (HTTP 400)", async () => {
+    it("debería rechazar un usuario ya registrado y verificado (HTTP 400)", async () => {
       vi.spyOn(User, "findOne").mockResolvedValue({
         id: 1,
         uaa_email: "diego@edu.uaa.mx",
+        is_verified: true,
       } as unknown as User);
 
       const response = await request(app).post("/api/auth/register").send({
@@ -50,6 +52,27 @@ describe("Integration Tests - Authentication (/api/auth)", () => {
       expect(response.body.message).toBe("El usuario ya está registrado");
     });
 
+    it("debería indicar si el correo ya existe pero está pendiente de verificación (HTTP 400)", async () => {
+      vi.spyOn(User, "findOne").mockResolvedValue({
+        id: 1,
+        uaa_email: "diego@edu.uaa.mx",
+        is_verified: false,
+      } as unknown as User);
+
+      const response = await request(app).post("/api/auth/register").send({
+        first_name: "Diego",
+        last_name: "Delgado",
+        uaa_email: "diego@edu.uaa.mx",
+        phone_number: "4491234567",
+        password: "Password123",
+      });
+
+      expect(response.status).toBe(400);
+      expect(response.body.message).toBe(
+        "Este correo ya está registrado pero pendiente de verificación. Revisa tu bandeja o reenvía el enlace."
+      );
+    });
+
     it("debería registrar un estudiante válido y devolver HTTP 201", async () => {
       vi.spyOn(User, "findOne").mockResolvedValue(null);
       vi.spyOn(User, "create").mockResolvedValue({
@@ -57,6 +80,7 @@ describe("Integration Tests - Authentication (/api/auth)", () => {
         first_name: "Diego",
         last_name: "Delgado",
         uaa_email: "diego@edu.uaa.mx",
+        is_verified: false,
       } as unknown as User);
 
       const response = await request(app).post("/api/auth/register").send({
@@ -68,7 +92,9 @@ describe("Integration Tests - Authentication (/api/auth)", () => {
       });
 
       expect(response.status).toBe(201);
-      expect(response.body.message).toBe("Usuario registrado exitosamente");
+      expect(response.body.message).toBe(
+        "Usuario registrado exitosamente. Revisa tu correo institucional para verificar tu cuenta."
+      );
     });
   });
 
@@ -87,6 +113,28 @@ describe("Integration Tests - Authentication (/api/auth)", () => {
       );
     });
 
+    it("debería rechazar cuentas no verificadas con HTTP 403 y code EMAIL_NOT_VERIFIED", async () => {
+      vi.spyOn(User, "findOne").mockResolvedValue({
+        id: 10,
+        uaa_email: "diego@edu.uaa.mx",
+        password_hash: validPasswordHash,
+        is_driver: false,
+        is_enabled: true,
+        is_verified: false,
+      } as unknown as User);
+
+      const response = await request(app).post("/api/auth/login").send({
+        uaa_email: "diego@edu.uaa.mx",
+        password: "Password123",
+      });
+
+      expect(response.status).toBe(403);
+      expect(response.body.code).toBe("EMAIL_NOT_VERIFIED");
+      expect(response.body.message).toBe(
+        "Debes verificar tu correo institucional antes de iniciar sesión"
+      );
+    });
+
     it("debería iniciar sesión y devolver un token JWT válido (HTTP 200)", async () => {
       vi.spyOn(User, "findOne").mockResolvedValue({
         id: 10,
@@ -94,6 +142,7 @@ describe("Integration Tests - Authentication (/api/auth)", () => {
         password_hash: validPasswordHash,
         is_driver: false,
         is_enabled: true,
+        is_verified: true,
       } as unknown as User);
 
       const response = await request(app).post("/api/auth/login").send({
@@ -109,6 +158,130 @@ describe("Integration Tests - Authentication (/api/auth)", () => {
         uaa_email: "diego@edu.uaa.mx",
         is_driver: false,
       });
+    });
+  });
+
+  describe("POST /api/auth/verify-email", () => {
+    it("debería activar la cuenta cuando el token es válido y vigente (HTTP 200)", async () => {
+      const rawToken = "a".repeat(64);
+      const hashedToken = crypto
+        .createHash("sha256")
+        .update(rawToken)
+        .digest("hex");
+
+      const findSpy = vi.spyOn(User, "findOne").mockResolvedValue({
+        id: 15,
+        uaa_email: "diego@edu.uaa.mx",
+        is_verified: false,
+        verification_token: hashedToken,
+        verification_expires: new Date(Date.now() + 60 * 60 * 1000),
+      } as unknown as User);
+
+      const updateSpy = vi
+        .spyOn(User, "update")
+        .mockResolvedValue([1] as unknown as [number]);
+
+      const response = await request(app)
+        .post("/api/auth/verify-email")
+        .send({ token: rawToken });
+
+      expect(response.status).toBe(200);
+      expect(response.body.message).toBe(
+        "Correo verificado exitosamente. Ya puedes iniciar sesión."
+      );
+      expect(findSpy).toHaveBeenCalledWith({
+        where: { verification_token: hashedToken, is_enabled: true },
+      });
+      expect(updateSpy).toHaveBeenCalledWith(
+        {
+          is_verified: true,
+          verification_token: null,
+          verification_expires: null,
+        },
+        { where: { id: 15 } }
+      );
+    });
+
+    it("debería rechazar un token inválido o ya utilizado (HTTP 400)", async () => {
+      vi.spyOn(User, "findOne").mockResolvedValue(null);
+
+      const response = await request(app)
+        .post("/api/auth/verify-email")
+        .send({ token: "token_inexistente" });
+
+      expect(response.status).toBe(400);
+      expect(response.body.message).toBe(
+        "El enlace de verificación es inválido o ya fue utilizado."
+      );
+    });
+
+    it("debería rechazar un token expirado (HTTP 400)", async () => {
+      vi.spyOn(User, "findOne").mockResolvedValue({
+        id: 15,
+        uaa_email: "diego@edu.uaa.mx",
+        is_verified: false,
+        verification_token: "hash_expirado",
+        verification_expires: new Date(Date.now() - 60 * 1000),
+      } as unknown as User);
+
+      const response = await request(app)
+        .post("/api/auth/verify-email")
+        .send({ token: "token_expirado" });
+
+      expect(response.status).toBe(400);
+      expect(response.body.message).toBe(
+        "El enlace de verificación ha expirado. Solicita uno nuevo."
+      );
+    });
+  });
+
+  describe("POST /api/auth/resend-verification", () => {
+    it("debería reenviar el enlace si pasó el periodo de espera de 60s (HTTP 200)", async () => {
+      const twentyTwoHoursLeft = new Date(Date.now() + 22 * 60 * 60 * 1000);
+
+      vi.spyOn(User, "findOne").mockResolvedValue({
+        id: 20,
+        first_name: "Diego",
+        uaa_email: "diego@edu.uaa.mx",
+        is_enabled: true,
+        is_verified: false,
+        verification_expires: twentyTwoHoursLeft,
+      } as unknown as User);
+
+      const updateSpy = vi
+        .spyOn(User, "update")
+        .mockResolvedValue([1] as unknown as [number]);
+
+      const response = await request(app)
+        .post("/api/auth/resend-verification")
+        .send({ uaa_email: "diego@edu.uaa.mx" });
+
+      expect(response.status).toBe(200);
+      expect(response.body.message).toBe(
+        "Hemos enviado un nuevo enlace de verificación a tu correo institucional."
+      );
+      expect(updateSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it("debería aplicar cooldown de 60 segundos si se solicita demasiado rápido (HTTP 429)", async () => {
+      const almostFull24HoursLeft = new Date(
+        Date.now() + 24 * 60 * 60 * 1000 - 10 * 1000
+      );
+
+      vi.spyOn(User, "findOne").mockResolvedValue({
+        id: 20,
+        first_name: "Diego",
+        uaa_email: "diego@edu.uaa.mx",
+        is_enabled: true,
+        is_verified: false,
+        verification_expires: almostFull24HoursLeft,
+      } as unknown as User);
+
+      const response = await request(app)
+        .post("/api/auth/resend-verification")
+        .send({ uaa_email: "diego@edu.uaa.mx" });
+
+      expect(response.status).toBe(429);
     });
   });
 });
