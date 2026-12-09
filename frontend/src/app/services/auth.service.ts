@@ -11,6 +11,7 @@ import {
   PhoneUpdateResponse
 } from '../models/user.model';
 import { ApiResponse } from '../models/api-response.model';
+import { VerifyEmailRequest, ResendVerificationRequest } from '../models/user.model';
 
 @Injectable({
   providedIn: 'root'
@@ -93,5 +94,13 @@ export class AuthService {
 
   logout(): void {
     localStorage.removeItem(this.TOKEN_KEY);
+  }
+
+  verifyEmail(payload: VerifyEmailRequest): Observable<ApiResponse> {
+    return this.http.post<ApiResponse>(`${this.apiUrl}/verify-email`, payload);
+  }
+
+  resendVerification(payload: ResendVerificationRequest): Observable<ApiResponse> {
+    return this.http.post<ApiResponse>(`${this.apiUrl}/resend-verification`, payload);
   }
 }

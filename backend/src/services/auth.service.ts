@@ -1,9 +1,29 @@
+import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import { User } from "../models/index.js";
 import { comparePassword } from "../utils/password.util.js";
 import type { JwtUserPayload } from "../types/express.js";
 
+export const VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000; // 24 horas
+export const RESEND_COOLDOWN_MS = 60 * 1000; // 60 segundos
+
 export class AuthService {
+  public generateVerificationToken(): {
+    rawToken: string;
+    hashedToken: string;
+    expiresAt: Date;
+  } {
+    const rawToken = crypto.randomBytes(32).toString("hex");
+    const hashedToken = this.hashVerificationToken(rawToken);
+    const expiresAt = new Date(Date.now() + VERIFICATION_TTL_MS);
+
+    return { rawToken, hashedToken, expiresAt };
+  }
+
+  public hashVerificationToken(rawToken: string): string {
+    return crypto.createHash("sha256").update(rawToken).digest("hex");
+  }
+
   public async login(uaa_email: string, password: string) {
     const user = await User.findOne({
       where: { uaa_email, is_enabled: true },
@@ -16,6 +36,10 @@ export class AuthService {
     const isPasswordValid = await comparePassword(password, user.password_hash);
     if (!isPasswordValid) {
       throw new Error("INVALID_CREDENTIALS");
+    }
+
+    if (!user.is_verified) {
+      throw new Error("EMAIL_NOT_VERIFIED");
     }
 
     const payload: JwtUserPayload = {

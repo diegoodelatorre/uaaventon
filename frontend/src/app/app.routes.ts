@@ -10,6 +10,7 @@ import { SearchTripsComponent } from './components/search-trips/search-trips.com
 import { MyTripsComponent } from './components/my-trips/my-trips.component';
 import { authGuard } from './guards/auth.guard';
 import { guestGuard } from './guards/guest.guard';
+import { VerifyEmailComponent } from '../app/components/verify-email/verify-email.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent, pathMatch: 'full' },
@@ -21,5 +22,6 @@ export const routes: Routes = [
   { path: 'trips/:id', component: TripDetailsComponent, canActivate: [authGuard] },
   { path: 'search-trips', component: SearchTripsComponent, canActivate: [authGuard] },
   { path: 'my-trips', component: MyTripsComponent, canActivate: [authGuard] },
+  { path: 'verify-email', component: VerifyEmailComponent },
   { path: '**', redirectTo: '' }
 ];

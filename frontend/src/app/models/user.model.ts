@@ -46,3 +46,11 @@ export interface PhoneUpdateRequest {
 export interface PhoneUpdateResponse extends ApiResponse {
   phone_number: string;
 }
+
+export interface VerifyEmailRequest {
+  token: string;
+}
+
+export interface ResendVerificationRequest {
+  uaa_email: string;
+}
