@@ -151,6 +151,3 @@ vite.config.ts.timestamp-*
 # Cypress E2E artifacts
 frontend/cypress/screenshots/
 frontend/cypress/videos/
-
-# Frontend Environment
-frontend/src/environments/environment.development.ts
