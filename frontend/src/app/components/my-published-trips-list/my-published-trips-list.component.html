@@ -1,0 +1,320 @@
+@if (feedbackMessage) {
+  <div
+    class="mb-6 p-4 rounded-2xl border text-sm font-semibold flex items-center gap-3 shadow-2xs"
+    [class.bg-amber-50]="feedbackIsWarning"
+    [class.border-amber-200]="feedbackIsWarning"
+    [class.text-amber-800]="feedbackIsWarning"
+    [class.bg-emerald-50]="!feedbackIsWarning"
+    [class.border-emerald-200]="!feedbackIsWarning"
+    [class.text-emerald-800]="!feedbackIsWarning"
+  >
+    <i
+      class="fa-solid text-lg shrink-0"
+      [class.fa-triangle-exclamation]="feedbackIsWarning"
+      [class.text-amber-600]="feedbackIsWarning"
+      [class.fa-circle-check]="!feedbackIsWarning"
+      [class.text-emerald-600]="!feedbackIsWarning"
+    ></i>
+    <span>{{ feedbackMessage }}</span>
+  </div>
+}
+
+@if (errorMessage) {
+  <div class="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 text-sm font-medium rounded-2xl flex items-center gap-3">
+    <i class="fa-solid fa-triangle-exclamation text-red-600 shrink-0"></i>
+    <span>{{ errorMessage }}</span>
+  </div>
+}
+
+@if (isLoading) {
+  <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-12 text-center">
+    <i class="fa-solid fa-circle-notch fa-spin text-2xl text-[#0052A5] mb-3"></i>
+    <p class="text-sm font-medium text-slate-500">Cargando tus viajes publicados...</p>
+  </div>
+} @else {
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    @for (trip of trips; track trip.id) {
+      <article class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 flex flex-col justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-start justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[11px] font-bold uppercase text-[#0052A5] tracking-wider bg-blue-50 px-2.5 py-1 rounded-md">
+                <i class="fa-regular fa-calendar mr-1"></i>
+                {{ trip.departure_datetime | date:'dd MMM yyyy, h:mm a' }}
+              </span>
+
+              @switch (trip.status) {
+                @case ('scheduled') {
+                  <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                    Programado
+                  </span>
+                }
+                @case ('in_progress') {
+                  <span class="text-[11px] font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
+                    En curso
+                  </span>
+                }
+                @case ('completed') {
+                  <span class="text-[11px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full">
+                    Finalizado
+                  </span>
+                }
+                @case ('canceled') {
+                  <span class="text-[11px] font-bold text-red-700 bg-red-50 border border-red-200 px-2.5 py-0.5 rounded-full">
+                    Cancelado
+                  </span>
+                }
+              }
+            </div>
+
+            <div class="text-right shrink-0">
+              <strong class="text-lg font-extrabold text-[#00468C]">
+                {{ trip.price_per_seat | currency:'MXN':'symbol-narrow' }}
+              </strong>
+              <span class="block text-[10px] text-slate-400 font-medium">por asiento</span>
+            </div>
+          </div>
+
+          <div class="relative pl-5 mb-4 before:absolute before:left-[7px] before:top-2 before:bottom-2 before:w-[2px] before:bg-slate-200">
+            <div class="relative mb-3">
+              <div class="absolute -left-5 top-1 w-3.5 h-3.5 rounded-full border-4 border-white bg-[#00468C] shadow-sm"></div>
+              <strong class="text-[10px] font-bold text-slate-400 block uppercase">ORIGEN</strong>
+              <span class="text-sm font-bold text-slate-900">{{ trip.origin_point }}</span>
+            </div>
+            <div class="relative">
+              <div class="absolute -left-5 top-1 w-3.5 h-3.5 rounded-full border-4 border-white bg-emerald-500 shadow-sm"></div>
+              <strong class="text-[10px] font-bold text-slate-400 block uppercase">DESTINO</strong>
+              <span class="text-sm font-bold text-slate-900">{{ trip.destination_point }}</span>
+            </div>
+          </div>
+
+          <div class="bg-[#F8FAFC] rounded-xl p-3.5 border border-slate-100 space-y-1.5 mb-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-800">
+                <i class="fa-solid fa-users text-slate-400 mr-1.5"></i>
+                Ocupación
+              </span>
+              <span class="text-xs font-extrabold text-[#00468C]">
+                {{ occupiedSeats(trip) }} / {{ trip.total_seats }} asientos
+              </span>
+            </div>
+            @if (trip.vehicle) {
+              <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-1.5">
+                <i class="fa-solid fa-car text-slate-400"></i>
+                <span>
+                  {{ trip.vehicle.make }} {{ trip.vehicle.model }} ({{ trip.vehicle.year }}) · {{ trip.vehicle.color }}
+                </span>
+                <span class="px-1.5 py-0.5 bg-white border border-slate-200 rounded font-bold uppercase text-[10px] text-slate-700">
+                  {{ trip.vehicle.license_plate }}
+                </span>
+              </div>
+            }
+          </div>
+
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-2">
+              Pasajeros confirmados
+            </span>
+            <ul class="space-y-2">
+              @for (item of trip.passengers ?? []; track item.user_id) {
+                <li class="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200/80 rounded-xl px-3 py-2.5">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-8 h-8 rounded-full bg-[#F4F8FC] text-[#00468C] flex items-center justify-center text-xs font-bold shrink-0">
+                      {{ item.passenger.first_name.charAt(0) }}{{ item.passenger.last_name.charAt(0) }}
+                    </div>
+                    <div class="min-w-0">
+                      <span class="text-xs font-bold text-slate-800 block truncate">
+                        {{ item.passenger.first_name }} {{ item.passenger.last_name }}
+                      </span>
+                      <span class="text-[11px] font-bold text-amber-600">
+                        <i class="fa-solid fa-star text-[10px]"></i> {{ item.passenger.passenger_rating }}
+                      </span>
+                    </div>
+                  </div>
+
+                  @if (item.passenger.phone_number) {
+                    <a
+                      [href]="getWhatsappUrl(trip, item)"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[11px] py-1.5 px-3 rounded-lg transition-colors inline-flex items-center gap-1.5"
+                    >
+                      <i class="fa-brands fa-whatsapp text-sm"></i>
+                      <span>WhatsApp</span>
+                    </a>
+                  } @else {
+                    <span class="text-[11px] text-slate-400 italic">Sin WhatsApp registrado</span>
+                  }
+                </li>
+              } @empty {
+                <li class="text-xs text-slate-500 bg-[#F8FAFC] border border-dashed border-slate-200 rounded-xl px-3 py-3 text-center">
+                  Aún no hay pasajeros confirmados en este viaje.
+                </li>
+              }
+            </ul>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
+          <a
+            [routerLink]="['/trips', trip.id]"
+            class="text-xs font-bold text-[#00468C] hover:underline inline-flex items-center gap-1"
+          >
+            <span>Ver detalle</span>
+            <i class="fa-solid fa-chevron-right text-[10px]"></i>
+          </a>
+
+          <div class="flex flex-wrap items-center gap-2">
+            @if (canCompleteTrip(trip)) {
+              <button
+                type="button"
+                (click)="openActionModal(trip, 'complete')"
+                class="bg-[#00468C] hover:bg-[#00356B] text-white font-semibold text-xs py-2 px-3.5 rounded-xl shadow-sm transition-colors inline-flex items-center gap-1.5"
+              >
+                <i class="fa-solid fa-flag-checkered"></i>
+                <span>Finalizar viaje</span>
+              </button>
+            } @else if (trip.status === 'scheduled') {
+              <span class="text-[11px] text-slate-500 font-medium inline-flex items-center gap-1.5">
+                <i class="fa-regular fa-clock text-slate-400"></i>
+                Podrás finalizar el viaje 20 min después de la salida
+              </span>
+            }
+
+            @if (canCancelTrip(trip)) {
+              <button
+                type="button"
+                (click)="openActionModal(trip, 'cancel')"
+                class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 font-semibold text-xs py-2 px-3.5 rounded-xl transition-colors inline-flex items-center gap-1.5"
+              >
+                <i class="fa-solid fa-xmark"></i>
+                <span>Cancelar viaje</span>
+              </button>
+            }
+          </div>
+        </div>
+      </article>
+    } @empty {
+      <div class="col-span-full text-center py-14 bg-white rounded-2xl border border-dashed border-slate-300 px-6">
+        <div class="w-16 h-16 bg-[#F4F8FC] rounded-full flex items-center justify-center mx-auto mb-4 text-[#00468C]/50 text-2xl">
+          <i class="fa-solid fa-route"></i>
+        </div>
+        <h3 class="text-base font-extrabold text-slate-900 mb-1">Aún no has publicado viajes</h3>
+        <p class="text-sm text-slate-500 mb-6">
+          Comparte tus asientos libres con otros estudiantes de la UAA.
+        </p>
+        <a
+          routerLink="/publish-trip"
+          class="inline-flex items-center gap-2 bg-[#00468C] hover:bg-[#00356B] text-white font-semibold text-xs py-3 px-5 rounded-xl shadow-sm transition-all"
+        >
+          <i class="fa-solid fa-plus"></i>
+          <span>Publicar viaje</span>
+        </a>
+      </div>
+    }
+  </div>
+}
+
+@if (selectedTrip && pendingAction) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6 sm:p-7">
+      <div class="flex items-center gap-3 mb-4">
+        @if (pendingAction === 'complete') {
+          <div class="w-11 h-11 rounded-xl bg-[#F4F8FC] text-[#00468C] flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-flag-checkered"></i>
+          </div>
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#0052A5] block">FINALIZAR VIAJE</span>
+            <h3 class="text-lg font-extrabold text-slate-900">¿Confirmas que el viaje terminó?</h3>
+          </div>
+        } @else {
+          <div class="w-11 h-11 rounded-xl bg-red-50 text-red-600 flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-red-600 block">CANCELAR VIAJE</span>
+            <h3 class="text-lg font-extrabold text-slate-900">¿Seguro que deseas cancelar?</h3>
+          </div>
+        }
+      </div>
+
+      <div class="bg-[#F8FAFC] border border-slate-200/80 rounded-xl p-4 space-y-2 text-xs mb-4">
+        <div class="flex justify-between gap-2">
+          <span class="text-slate-500 font-medium">Ruta:</span>
+          <strong class="text-slate-900 font-bold text-right">
+            {{ selectedTrip.origin_point }} → {{ selectedTrip.destination_point }}
+          </strong>
+        </div>
+        <div class="flex justify-between gap-2">
+          <span class="text-slate-500 font-medium">Salida:</span>
+          <strong class="text-slate-900 font-bold text-right">
+            {{ selectedTrip.departure_datetime | date:'dd/MM/yyyy, h:mm a' }}
+          </strong>
+        </div>
+        <div class="flex justify-between gap-2">
+          <span class="text-slate-500 font-medium">Pasajeros:</span>
+          <strong class="text-slate-900 font-bold text-right">
+            {{ occupiedSeats(selectedTrip) }} / {{ selectedTrip.total_seats }}
+          </strong>
+        </div>
+      </div>
+
+      @if (pendingAction === 'complete') {
+        <div class="bg-[#F4F8FC] border border-blue-100 rounded-xl p-3.5 text-xs text-slate-700 leading-relaxed mb-6 flex items-start gap-2.5">
+          <i class="fa-solid fa-star text-amber-400 mt-0.5 shrink-0"></i>
+          <span>
+            Al finalizar, tus pasajeros podrán calificarte con estrellas. Esta acción no se puede deshacer.
+          </span>
+        </div>
+      } @else {
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-800 leading-relaxed mb-6 flex items-start gap-2.5">
+          <i class="fa-solid fa-clock text-amber-600 mt-0.5 shrink-0"></i>
+          <div>
+            <strong class="block font-bold mb-0.5">Política de cancelación (2 horas)</strong>
+            @if (isWithinPenaltyWindow(selectedTrip)) {
+              <span>
+                Faltan menos de 2 horas para la salida. Si cancelas ahora, se aplicará una penalización automática de <strong>-0.5 estrellas</strong> a tu calificación de conductor.
+              </span>
+            } @else {
+              <span>
+                Cancelar con menos de 2 horas de anticipación conlleva una penalización de <strong>-0.5 estrellas</strong>. Actualmente estás dentro del periodo sin penalización.
+              </span>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="flex items-center justify-end gap-3">
+        <button
+          type="button"
+          (click)="closeActionModal()"
+          [disabled]="isProcessing"
+          class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold text-xs transition-colors disabled:opacity-50"
+        >
+          Volver
+        </button>
+        <button
+          type="button"
+          (click)="confirmAction()"
+          [disabled]="isProcessing"
+          class="px-5 py-2.5 rounded-xl text-white font-semibold text-xs shadow-sm transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          [class.bg-[#00468C]]="pendingAction === 'complete'"
+          [class.hover:bg-[#00356B]]="pendingAction === 'complete'"
+          [class.bg-red-600]="pendingAction === 'cancel'"
+          [class.hover:bg-red-700]="pendingAction === 'cancel'"
+        >
+          @if (isProcessing) {
+            <i class="fa-solid fa-circle-notch fa-spin"></i>
+            <span>Procesando...</span>
+          } @else if (pendingAction === 'complete') {
+            <i class="fa-solid fa-flag-checkered"></i>
+            <span>Sí, finalizar viaje</span>
+          } @else {
+            <i class="fa-solid fa-trash-can"></i>
+            <span>Sí, cancelar viaje</span>
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+}
