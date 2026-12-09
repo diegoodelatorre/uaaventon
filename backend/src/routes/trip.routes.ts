@@ -15,7 +15,6 @@ export class TripRoutes {
 
     router.get("/", verifyToken, tripController.searchTrips);
 
-    // IMPORTANTE: registrar /my-trips ANTES de /:id
     router.get(
       "/my-trips",
       verifyToken,

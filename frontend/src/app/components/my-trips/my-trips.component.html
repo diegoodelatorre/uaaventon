@@ -1,0 +1,82 @@
+<div class="min-h-screen bg-[#F8FAFC] flex flex-col font-['Inter',sans-serif] pb-24 md:pb-12">
+
+  <app-navbar />
+
+  <main class="max-w-5xl mx-auto w-full px-4 sm:px-6 pt-8">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-[#0052A5] block mb-1">
+          GESTIÓN DE TRAYECTOS
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          Mis viajes
+        </h1>
+        <p class="text-sm text-slate-500 mt-1">
+          Consulta tus reservas activas, coordina por WhatsApp y administra tus rutas.
+        </p>
+      </div>
+
+      @if (!isDriver) {
+        <a
+          routerLink="/vehicle-register"
+          class="inline-flex items-center gap-2 bg-[#F4F8FC] hover:bg-blue-100/70 text-[#00468C] border border-blue-200 font-semibold text-xs py-2.5 px-4 rounded-xl transition-colors self-start sm:self-center"
+        >
+          <i class="fa-solid fa-car-side"></i>
+          <span>¿Quieres ofrecer viajes? Registra tu auto</span>
+        </a>
+      }
+    </div>
+
+    <!-- Pestañas -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-1.5 inline-flex flex-wrap gap-1.5 mb-8">
+      <button
+        type="button"
+        (click)="setTab('bookings')"
+        class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all inline-flex items-center gap-2"
+        [class.bg-[#00468C]]="activeTab === 'bookings'"
+        [class.text-white]="activeTab === 'bookings'"
+        [class.shadow-xs]="activeTab === 'bookings'"
+        [class.text-slate-600]="activeTab !== 'bookings'"
+        [class.hover:bg-slate-50]="activeTab !== 'bookings'"
+      >
+        <i class="fa-solid fa-ticket"></i>
+        <span>Mis Reservas</span>
+      </button>
+
+      @if (isDriver) {
+        <button
+          type="button"
+          (click)="setTab('published')"
+          class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all inline-flex items-center gap-2"
+          [class.bg-[#00468C]]="activeTab === 'published'"
+          [class.text-white]="activeTab === 'published'"
+          [class.shadow-xs]="activeTab === 'published'"
+          [class.text-slate-600]="activeTab !== 'published'"
+          [class.hover:bg-slate-50]="activeTab !== 'published'"
+        >
+          <i class="fa-solid fa-route"></i>
+          <span>Viajes Publicados</span>
+        </button>
+      }
+    </div>
+
+    <!-- Contenido de pestaña activa -->
+    @if (activeTab === 'bookings') {
+      <app-my-bookings-list />
+    } @else if (activeTab === 'published') {
+      <div>
+        <!-- US17_PUBLISHED_TRIPS_SLOT -->
+        <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+          <div class="w-14 h-14 bg-[#F4F8FC] text-[#00468C] rounded-full flex items-center justify-center mx-auto mb-3 text-xl">
+            <i class="fa-solid fa-route"></i>
+          </div>
+          <h2 class="text-base font-extrabold text-slate-900 mb-1">Viajes Publicados</h2>
+          <p class="text-xs text-slate-500">
+            Aquí se mostrará la gestión de tus viajes publicados como conductor.
+          </p>
+        </div>
+      </div>
+    }
+  </main>
+
+</div>
