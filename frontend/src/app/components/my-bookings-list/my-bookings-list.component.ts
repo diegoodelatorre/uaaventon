@@ -8,6 +8,8 @@ import { RatingService } from '../../services/rating.service';
 import { GivenRating } from '../../models/rating.model';
 import { StarRatingComponent } from '../../shared/star-rating/star-rating.component';
 
+type BookingStatusFilter = 'all' | 'scheduled' | 'in_progress' | 'completed' | 'canceled';
+
 @Component({
   selector: 'app-my-bookings-list',
   standalone: true,
@@ -17,8 +19,18 @@ import { StarRatingComponent } from '../../shared/star-rating/star-rating.compon
 })
 export class MyBookingsListComponent implements OnInit {
   private readonly bookingService = inject(BookingService);
-
   private readonly ratingService = inject(RatingService);
+
+  readonly statusFilters: { value: BookingStatusFilter; label: string }[] = [
+    { value: 'all', label: 'Todos' },
+    { value: 'scheduled', label: 'Programados' },
+    { value: 'in_progress', label: 'En curso' },
+    { value: 'completed', label: 'Finalizados' },
+    { value: 'canceled', label: 'Cancelados' }
+  ];
+
+  activeStatus: BookingStatusFilter = 'all';
+
   bookings: MyBooking[] = [];
   isLoading = true;
   errorMessage = '';
@@ -33,6 +45,44 @@ export class MyBookingsListComponent implements OnInit {
   ngOnInit(): void {
     this.loadBookings();
     this.loadGivenRatings();
+  }
+
+  get filteredBookings(): MyBooking[] {
+    if (this.activeStatus === 'all') {
+      return this.bookings;
+    }
+    return this.bookings.filter(
+      (booking) => this.getEffectiveStatus(booking) === this.activeStatus
+    );
+  }
+
+  get activeStatusLabel(): string {
+    return (
+      this.statusFilters.find((item) => item.value === this.activeStatus)?.label ??
+      'Todos'
+    );
+  }
+
+  setStatusFilter(status: BookingStatusFilter): void {
+    this.activeStatus = status;
+  }
+
+  getStatusCount(status: BookingStatusFilter): number {
+    if (status === 'all') {
+      return this.bookings.length;
+    }
+    return this.bookings.filter(
+      (booking) => this.getEffectiveStatus(booking) === status
+    ).length;
+  }
+
+  private getEffectiveStatus(
+    booking: MyBooking
+  ): 'scheduled' | 'in_progress' | 'completed' | 'canceled' {
+    if (booking.request_status === 'canceled') {
+      return 'canceled';
+    }
+    return booking.trip.status;
   }
 
   loadGivenRatings(): void {

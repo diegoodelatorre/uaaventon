@@ -102,12 +102,30 @@ export class TripService {
     currentUserId: number,
     origin?: string | undefined,
     destination?: string | undefined,
+    dateFrom?: Date | undefined,
+    dateTo?: Date | undefined,
   ) {
+    const now = new Date();
+
+    if (dateFrom && dateTo && dateTo <= now) {
+      return [];
+    }
+
+    const departureFilter =
+      dateFrom && dateTo
+        ? {
+            [Op.between]: [
+              dateFrom > now ? dateFrom : new Date(now.getTime() + 1),
+              dateTo,
+            ],
+          }
+        : { [Op.gt]: now };
+
     const whereClause: WhereOptions<InferAttributes<Trip>> = {
       is_enabled: true,
       status: "scheduled",
       available_seats: { [Op.gt]: 0 },
-      departure_datetime: { [Op.gt]: new Date() },
+      departure_datetime: departureFilter,
       driver_id: { [Op.ne]: currentUserId },
     };
 

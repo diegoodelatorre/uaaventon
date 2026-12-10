@@ -32,8 +32,33 @@
     <p class="text-sm font-medium text-slate-500">Cargando tus viajes publicados...</p>
   </div>
 } @else {
+  @if (trips.length > 0) {
+    <div class="flex flex-wrap items-center gap-2 mb-6">
+      @for (filter of statusFilters; track filter.value) {
+        <button
+          type="button"
+          (click)="setStatusFilter(filter.value)"
+          class="px-3.5 py-2 rounded-full text-xs font-bold border transition-all inline-flex items-center gap-2"
+          [class]="activeStatus === filter.value
+            ? 'bg-[#00468C] text-white border-[#00468C] shadow-2xs'
+            : 'bg-white text-slate-600 border-slate-200 hover:border-[#0052A5]/40'"
+        >
+          <span>{{ filter.label }}</span>
+          <span
+            class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold leading-none"
+            [class]="activeStatus === filter.value
+              ? 'bg-white/20 text-white'
+              : 'bg-slate-100 text-slate-600'"
+          >
+            {{ getStatusCount(filter.value) }}
+          </span>
+        </button>
+      }
+    </div>
+  }
+
   <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-    @for (trip of trips; track trip.id) {
+    @for (trip of filteredTrips; track trip.id) {
       <article class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 flex flex-col justify-between gap-4">
         <div>
           <div class="flex flex-wrap items-start justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
@@ -195,22 +220,44 @@
         </div>
       </article>
     } @empty {
-      <div class="col-span-full text-center py-14 bg-white rounded-2xl border border-dashed border-slate-300 px-6">
-        <div class="w-16 h-16 bg-[#F4F8FC] rounded-full flex items-center justify-center mx-auto mb-4 text-[#00468C]/50 text-2xl">
-          <i class="fa-solid fa-route"></i>
+      @if (trips.length > 0 && activeStatus !== 'all') {
+        <div class="col-span-full text-center py-12 bg-white rounded-2xl border border-dashed border-slate-300 px-6">
+          <div class="w-14 h-14 bg-[#F4F8FC] rounded-full flex items-center justify-center mx-auto mb-3 text-[#00468C]/50 text-xl">
+            <i class="fa-solid fa-filter"></i>
+          </div>
+          <h3 class="text-base font-extrabold text-slate-900 mb-1">
+            No tienes viajes publicados en "{{ activeStatusLabel }}"
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-500 mb-5">
+            Selecciona otro estatus para consultar el resto de tus rutas.
+          </p>
+          <button
+            type="button"
+            (click)="setStatusFilter('all')"
+            class="inline-flex items-center gap-2 bg-[#EEF4FA] hover:bg-blue-100/80 text-[#00468C] font-semibold text-xs py-2.5 px-4 rounded-xl transition-colors"
+          >
+            <i class="fa-solid fa-rotate-left"></i>
+            <span>Ver todos mis viajes</span>
+          </button>
         </div>
-        <h3 class="text-base font-extrabold text-slate-900 mb-1">Aún no has publicado viajes</h3>
-        <p class="text-sm text-slate-500 mb-6">
-          Comparte tus asientos libres con otros estudiantes de la UAA.
-        </p>
-        <a
-          routerLink="/publish-trip"
-          class="inline-flex items-center gap-2 bg-[#00468C] hover:bg-[#00356B] text-white font-semibold text-xs py-3 px-5 rounded-xl shadow-sm transition-all"
-        >
-          <i class="fa-solid fa-plus"></i>
-          <span>Publicar viaje</span>
-        </a>
-      </div>
+      } @else {
+        <div class="col-span-full text-center py-14 bg-white rounded-2xl border border-dashed border-slate-300 px-6">
+          <div class="w-16 h-16 bg-[#F4F8FC] rounded-full flex items-center justify-center mx-auto mb-4 text-[#00468C]/50 text-2xl">
+            <i class="fa-solid fa-route"></i>
+          </div>
+          <h3 class="text-base font-extrabold text-slate-900 mb-1">Aún no has publicado viajes</h3>
+          <p class="text-sm text-slate-500 mb-6">
+            Comparte tus asientos libres con otros estudiantes de la UAA.
+          </p>
+          <a
+            routerLink="/publish-trip"
+            class="inline-flex items-center gap-2 bg-[#00468C] hover:bg-[#00356B] text-white font-semibold text-xs py-3 px-5 rounded-xl shadow-sm transition-all"
+          >
+            <i class="fa-solid fa-plus"></i>
+            <span>Publicar viaje</span>
+          </a>
+        </div>
+      }
     }
   </div>
 }
