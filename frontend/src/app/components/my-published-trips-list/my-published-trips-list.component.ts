@@ -8,6 +8,7 @@ import { ApiResponse } from '../../models/api-response.model';
 import { CancelResponse } from '../../models/booking.model';
 
 type TripAction = 'complete' | 'cancel';
+type TripStatusFilter = 'all' | 'scheduled' | 'in_progress' | 'completed' | 'canceled';
 
 @Component({
   selector: 'app-my-published-trips-list',
@@ -22,6 +23,16 @@ export class MyPublishedTripsListComponent implements OnInit {
   private readonly TWENTY_MINUTES_MS = 20 * 60 * 1000;
   private readonly TWO_HOURS_MS = 2 * 60 * 60 * 1000;
 
+  readonly statusFilters: { value: TripStatusFilter; label: string }[] = [
+    { value: 'all', label: 'Todos' },
+    { value: 'scheduled', label: 'Programados' },
+    { value: 'in_progress', label: 'En curso' },
+    { value: 'completed', label: 'Finalizados' },
+    { value: 'canceled', label: 'Cancelados' }
+  ];
+
+  activeStatus: TripStatusFilter = 'all';
+
   trips: Trip[] = [];
   isLoading = true;
   errorMessage = '';
@@ -35,6 +46,31 @@ export class MyPublishedTripsListComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadTrips();
+  }
+
+  get filteredTrips(): Trip[] {
+    if (this.activeStatus === 'all') {
+      return this.trips;
+    }
+    return this.trips.filter((trip) => trip.status === this.activeStatus);
+  }
+
+  get activeStatusLabel(): string {
+    return (
+      this.statusFilters.find((item) => item.value === this.activeStatus)?.label ??
+      'Todos'
+    );
+  }
+
+  setStatusFilter(status: TripStatusFilter): void {
+    this.activeStatus = status;
+  }
+
+  getStatusCount(status: TripStatusFilter): number {
+    if (status === 'all') {
+      return this.trips.length;
+    }
+    return this.trips.filter((trip) => trip.status === status).length;
   }
 
   loadTrips(): void {
