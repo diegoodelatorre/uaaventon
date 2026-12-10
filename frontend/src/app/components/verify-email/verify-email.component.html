@@ -9,7 +9,21 @@
       </span>
     </a>
 
-    @if (status === 'loading') {
+    @if (status === 'pending') {
+      <div class="w-14 h-14 rounded-2xl bg-[#F4F8FC] text-[#00468C] flex items-center justify-center text-2xl mx-auto mb-5">
+        <i class="fa-solid fa-envelope-circle-check"></i>
+      </div>
+      <h1 class="text-xl font-extrabold text-slate-900 mb-2">Confirma tu correo institucional</h1>
+      <p class="text-sm text-slate-500 mb-7 leading-relaxed">{{ message }}</p>
+      <button
+        type="button"
+        (click)="confirmVerification()"
+        class="w-full bg-[#00468C] hover:bg-[#00356B] text-white font-semibold py-3.5 px-6 rounded-xl shadow-sm transition-all inline-flex items-center justify-center gap-2 text-sm"
+      >
+        <i class="fa-solid fa-check"></i>
+        <span>Activar mi cuenta</span>
+      </button>
+    } @else if (status === 'loading') {
       <div class="w-14 h-14 rounded-2xl bg-[#F4F8FC] text-[#0052A5] flex items-center justify-center text-2xl mx-auto mb-5">
         <i class="fa-solid fa-circle-notch fa-spin"></i>
       </div>

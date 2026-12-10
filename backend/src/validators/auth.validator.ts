@@ -58,3 +58,29 @@ export const resendVerificationValidator = [
       return true;
     }),
 ];
+
+export const updateProfileValidator = [
+  body("first_name")
+    .isString()
+    .trim()
+    .notEmpty()
+    .withMessage("El nombre es obligatorio")
+    .isLength({ max: 50 })
+    .withMessage("El nombre no puede superar los 50 caracteres"),
+  body("last_name")
+    .isString()
+    .trim()
+    .notEmpty()
+    .withMessage("El apellido es obligatorio")
+    .isLength({ max: 50 })
+    .withMessage("El apellido no puede superar los 50 caracteres"),
+  body("phone_number")
+    .matches(/^\d{10}$/)
+    .withMessage("El número de teléfono debe tener exactamente 10 dígitos"),
+  body("license_number")
+    .optional({ values: "falsy" })
+    .isString()
+    .trim()
+    .isLength({ min: 3, max: 50 })
+    .withMessage("El número de licencia debe tener entre 3 y 50 caracteres"),
+];

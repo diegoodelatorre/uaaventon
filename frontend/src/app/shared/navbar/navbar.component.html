@@ -49,17 +49,24 @@
     </nav>
 
     <div class="flex items-center gap-3">
-      <div class="flex items-center gap-2.5 pl-2 py-1 pr-3 rounded-full bg-slate-100/80 border border-slate-200/60">
-        <div class="w-8 h-8 rounded-full bg-[#00468C] text-white text-xs font-bold flex items-center justify-center">
-          UAA
+      <a
+        routerLink="/profile"
+        routerLinkActive="border-[#0052A5] bg-blue-50/70"
+        title="Ver mi perfil"
+        class="flex items-center gap-2.5 pl-2 py-1 pr-3 rounded-full bg-slate-100/80 hover:bg-blue-50/70 border border-slate-200/60 hover:border-[#0052A5]/40 transition-all"
+      >
+        <div class="w-8 h-8 rounded-full bg-[#00468C] text-white text-xs font-bold flex items-center justify-center shrink-0">
+          {{ userInitials }}
         </div>
         <div class="hidden sm:block text-left leading-tight">
-          <strong class="block text-xs font-bold text-slate-800">
-            {{ isDriver ? 'Conductor' : 'Pasajero' }}
+          <strong class="block text-xs font-bold text-slate-800 max-w-[110px] truncate">
+            {{ firstName }}
           </strong>
-          <small class="text-[10px] text-emerald-600 font-semibold">En línea</small>
+          <small class="text-[10px] font-semibold" [class]="isDriver ? 'text-emerald-600' : 'text-[#0052A5]'">
+            {{ isDriver ? 'Conductor' : 'Pasajero' }}
+          </small>
         </div>
-      </div>
+      </a>
 
       <button
         type="button"
