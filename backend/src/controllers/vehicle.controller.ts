@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import jwt from "jsonwebtoken";
-import { VehicleService } from "../services/vehicle.service.js";
+import { VehicleService, VehicleError } from "../services/vehicle.service.js";
 import type { JwtUserPayload } from "../types/express.js";
 
 const vehicleService = new VehicleService();
@@ -38,6 +38,9 @@ export class VehicleController {
         token,
       });
     } catch (error: any) {
+      if (error instanceof VehicleError) {
+        return res.status(error.statusCode).json({ message: error.message });
+      }
       if (
         error?.name === "SequelizeUniqueConstraintError" ||
         error?.parent?.code === "ER_DUP_ENTRY"

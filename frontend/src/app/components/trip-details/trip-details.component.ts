@@ -94,7 +94,7 @@ export class TripDetailsComponent implements OnInit {
 
     const cleanPhone = phoneNumber.replace(/\D/g, '');
     const text = encodeURIComponent(
-      `Hola ${this.trip.driver.first_name}, soy estudiante de UAAventón respecto al viaje de ${this.trip.origin_point} a ${this.trip.destination_point}.`
+      `Hola ${this.trip.driver.first_name}, soy estudiante de la UAA respecto al viaje de ${this.trip.origin_point} a ${this.trip.destination_point}.`
     );
     return `https://wa.me/52${cleanPhone}?text=${text}`;
   }

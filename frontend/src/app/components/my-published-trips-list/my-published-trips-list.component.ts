@@ -77,7 +77,7 @@ export class MyPublishedTripsListComponent implements OnInit {
 
     const cleanPhone = phoneNumber.replace(/\D/g, '');
     const text = encodeURIComponent(
-      `Hola ${item.passenger.first_name}, soy estudiante de UAAventón respecto al viaje de ${trip.origin_point} a ${trip.destination_point}.`
+      `Hola ${item.passenger.first_name}, soy estudiante de la UAA respecto al viaje de ${trip.origin_point} a ${trip.destination_point}.`
     );
     return `https://wa.me/52${cleanPhone}?text=${text}`;
   }

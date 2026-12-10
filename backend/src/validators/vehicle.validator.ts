@@ -12,6 +12,9 @@ export const registerVehicleValidator = [
     .withMessage("Formato de placa inválido")
     .toUpperCase(),
   body("license_number")
+    .optional({ values: "falsy" })
+    .isString()
+    .trim()
     .notEmpty()
-    .withMessage("El número de licencia es obligatorio"),
+    .withMessage("El número de licencia es inválido"),
 ];

@@ -20,10 +20,24 @@ export class TripController {
         });
       }
 
-      const vehicle = await tripService.getFirstVehicle(driver_id);
+      const rawVehicleId = req.body.vehicle_id;
+      const hasExplicitVehicleId =
+        rawVehicleId !== undefined &&
+        rawVehicleId !== null &&
+        rawVehicleId !== "";
+
+      const vehicle = hasExplicitVehicleId
+        ? await tripService.getVehicleByIdForDriver(
+            Number(rawVehicleId),
+            driver_id
+          )
+        : await tripService.getFirstVehicle(driver_id);
+
       if (!vehicle) {
         return res.status(403).json({
-          message: "Acceso denegado: No tienes ningun vehiculo registrado.",
+          message: hasExplicitVehicleId
+            ? "Acceso denegado: El vehículo seleccionado no existe o no te pertenece."
+            : "Acceso denegado: No tienes ningun vehiculo registrado.",
         });
       }
 

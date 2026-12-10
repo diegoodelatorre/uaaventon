@@ -44,18 +44,27 @@
 
         <form [formGroup]="vehicleForm" (ngSubmit)="onSubmit()" class="space-y-5">
           
-          <div>
-            <label class="block text-xs font-bold text-slate-800 mb-2">Número de Licencia de Conducir</label>
-            <div class="relative flex items-center">
-              <i class="fa-regular fa-id-card absolute left-4 text-slate-400 text-sm pointer-events-none"></i>
-              <input 
-                formControlName="license_number" 
-                type="text" 
-                placeholder="Ej. A-1234567" 
-                class="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 uppercase focus:outline-none focus:border-[#0052A5] focus:ring-2 focus:ring-[#0052A5]/15 transition-all"
-              >
+          @if (requiresLicense) {
+            <div>
+              <label class="block text-xs font-bold text-slate-800 mb-2">Número de Licencia de Conducir</label>
+              <div class="relative flex items-center">
+                <i class="fa-regular fa-id-card absolute left-4 text-slate-400 text-sm pointer-events-none"></i>
+                <input 
+                  formControlName="license_number" 
+                  type="text" 
+                  placeholder="Ej. A-1234567" 
+                  class="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 uppercase focus:outline-none focus:border-[#0052A5] focus:ring-2 focus:ring-[#0052A5]/15 transition-all"
+                >
+              </div>
             </div>
-          </div>
+          } @else {
+            <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3.5 flex items-center gap-3 text-xs text-emerald-800">
+              <i class="fa-solid fa-id-card-clip text-emerald-600 text-base shrink-0"></i>
+              <span>
+                <strong>Licencia registrada:</strong> Ya cuentas con tu licencia de conducir guardada, solo ingresa los datos de tu nuevo automóvil.
+              </span>
+            </div>
+          }
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -160,7 +169,7 @@
               <span>Registrando vehículo...</span>
             } @else {
               <i class="fa-solid fa-plus text-xs"></i>
-              <span>Registrar Vehículo y Comenzar a Manejar</span>
+              <span>{{ requiresLicense ? 'Registrar Vehículo y Comenzar a Manejar' : 'Agregar Vehículo' }}</span>
             }
           </button>
 
@@ -194,7 +203,7 @@
         </h3>
 
         <p class="text-xs text-blue-100/90 leading-relaxed mb-6">
-          Cuando publiques un viaje se vinculará automáticamente tu automóvil habilitado en esta sección.
+          Cuando publiques un viaje podrás elegir cuál de tus automóviles registrados utilizarás para el trayecto.
         </p>
 
         <div class="space-y-3 mb-8 text-xs font-medium text-blue-50">
