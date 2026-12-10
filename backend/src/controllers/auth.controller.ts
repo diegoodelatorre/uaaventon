@@ -176,13 +176,13 @@ export class AuthController {
         return;
       }
 
-      const user = await userService.findById(userId);
-      if (!user) {
+      const profileData = await userService.getProfileWithStats(userId);
+      if (!profileData) {
         res.status(404).json({ message: "Usuario no encontrado" });
         return;
       }
 
-      res.status(200).json({ user });
+      res.status(200).json(profileData);
     } catch (error) {
       console.error("Error en getProfile:", error);
       res.status(500).json({ message: "Error interno del servidor" });
@@ -206,6 +206,47 @@ export class AuthController {
       });
     } catch (error) {
       console.error("Error en updatePhone:", error);
+      res.status(500).json({ message: "Error interno del servidor" });
+    }
+  }
+
+  public async updateProfile(req: Request, res: Response): Promise<void> {
+    try {
+      const userId = req.user?.id;
+      if (!userId) {
+        res.status(401).json({ message: "No autorizado" });
+        return;
+      }
+
+      const { first_name, last_name, phone_number, license_number } = req.body;
+
+      const updatedUser = await userService.updateProfile(userId, {
+        first_name,
+        last_name,
+        phone_number,
+        license_number,
+      });
+
+      if (!updatedUser) {
+        res.status(404).json({ message: "Usuario no encontrado" });
+        return;
+      }
+
+      const token = authService.signToken({
+        id: updatedUser.id,
+        uaa_email: updatedUser.uaa_email,
+        is_driver: Boolean(updatedUser.is_driver),
+        first_name: updatedUser.first_name,
+        last_name: updatedUser.last_name,
+      });
+
+      res.status(200).json({
+        message: "Perfil actualizado exitosamente",
+        user: updatedUser,
+        token,
+      });
+    } catch (error) {
+      console.error("Error en updateProfile:", error);
       res.status(500).json({ message: "Error interno del servidor" });
     }
   }

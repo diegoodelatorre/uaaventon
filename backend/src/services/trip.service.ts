@@ -63,6 +63,20 @@ export class TripService {
     });
   }
 
+  public async getVehicleByIdForDriver(
+    vehicleId: number,
+    driverId: number
+  ): Promise<Vehicle | null> {
+    return await Vehicle.findOne({
+      where: {
+        id: vehicleId,
+        user_id: driverId,
+        is_enabled: true,
+      },
+      attributes: ["id"],
+    });
+  }
+
   public async create(tripData: ITrip): Promise<Trip> {
     return await Trip.create({
       driver_id: Number(tripData.driver_id),
@@ -88,12 +102,30 @@ export class TripService {
     currentUserId: number,
     origin?: string | undefined,
     destination?: string | undefined,
+    dateFrom?: Date | undefined,
+    dateTo?: Date | undefined,
   ) {
+    const now = new Date();
+
+    if (dateFrom && dateTo && dateTo <= now) {
+      return [];
+    }
+
+    const departureFilter =
+      dateFrom && dateTo
+        ? {
+            [Op.between]: [
+              dateFrom > now ? dateFrom : new Date(now.getTime() + 1),
+              dateTo,
+            ],
+          }
+        : { [Op.gt]: now };
+
     const whereClause: WhereOptions<InferAttributes<Trip>> = {
       is_enabled: true,
       status: "scheduled",
       available_seats: { [Op.gt]: 0 },
-      departure_datetime: { [Op.gt]: new Date() },
+      departure_datetime: departureFilter,
       driver_id: { [Op.ne]: currentUserId },
     };
 

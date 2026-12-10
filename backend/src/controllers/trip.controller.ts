@@ -20,10 +20,24 @@ export class TripController {
         });
       }
 
-      const vehicle = await tripService.getFirstVehicle(driver_id);
+      const rawVehicleId = req.body.vehicle_id;
+      const hasExplicitVehicleId =
+        rawVehicleId !== undefined &&
+        rawVehicleId !== null &&
+        rawVehicleId !== "";
+
+      const vehicle = hasExplicitVehicleId
+        ? await tripService.getVehicleByIdForDriver(
+            Number(rawVehicleId),
+            driver_id
+          )
+        : await tripService.getFirstVehicle(driver_id);
+
       if (!vehicle) {
         return res.status(403).json({
-          message: "Acceso denegado: No tienes ningun vehiculo registrado.",
+          message: hasExplicitVehicleId
+            ? "Acceso denegado: El vehículo seleccionado no existe o no te pertenece."
+            : "Acceso denegado: No tienes ningun vehiculo registrado.",
         });
       }
 
@@ -54,10 +68,71 @@ export class TripController {
           ? req.query.destination
           : undefined;
 
+      const rawDateFrom =
+        typeof req.query.dateFrom === "string"
+          ? req.query.dateFrom.trim()
+          : "";
+      const rawDateTo =
+        typeof req.query.dateTo === "string" ? req.query.dateTo.trim() : "";
+      const rawDate =
+        typeof req.query.date === "string" ? req.query.date.trim() : "";
+
+      let dateFrom: Date | undefined;
+      let dateTo: Date | undefined;
+
+      if (rawDateFrom || rawDateTo) {
+        if (!rawDateFrom || !rawDateTo) {
+          return res.status(400).json({
+            message: "Debes proporcionar tanto dateFrom como dateTo",
+          });
+        }
+
+        const parsedFrom = new Date(rawDateFrom);
+        const parsedTo = new Date(rawDateTo);
+
+        if (
+          Number.isNaN(parsedFrom.getTime()) ||
+          Number.isNaN(parsedTo.getTime()) ||
+          parsedFrom > parsedTo
+        ) {
+          return res.status(400).json({ message: "Rango de fechas inválido" });
+        }
+
+        dateFrom = parsedFrom;
+        dateTo = parsedTo;
+      } else if (rawDate) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
+          return res.status(400).json({
+            message: "Formato de fecha inválido (usa YYYY-MM-DD)",
+          });
+        }
+
+        const [year, month, day] = rawDate.split("-").map(Number);
+        const parsedFrom = new Date(
+          Date.UTC(year!, month! - 1, day!, 0, 0, 0, 0)
+        );
+        const parsedTo = new Date(
+          Date.UTC(year!, month! - 1, day!, 23, 59, 59, 999)
+        );
+
+        if (
+          parsedFrom.getUTCFullYear() !== year ||
+          parsedFrom.getUTCMonth() !== month! - 1 ||
+          parsedFrom.getUTCDate() !== day
+        ) {
+          return res.status(400).json({ message: "Fecha inválida" });
+        }
+
+        dateFrom = parsedFrom;
+        dateTo = parsedTo;
+      }
+
       const trips = await tripService.searchTrips(
         currentUserId,
         origin,
         destination,
+        dateFrom,
+        dateTo,
       );
 
       return res.status(200).json(trips);

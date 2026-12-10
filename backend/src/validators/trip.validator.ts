@@ -7,6 +7,10 @@ export const publishTripValidator = [
   body("destination_point")
     .notEmpty()
     .withMessage("El punto de destino es obligatorio"),
+  body("vehicle_id")
+    .optional({ values: "null" })
+    .isInt({ min: 1 })
+    .withMessage("El ID del vehículo es inválido"),
   body("destination_lat")
     .optional({ values: "null" })
     .isFloat({ min: -90, max: 90 })

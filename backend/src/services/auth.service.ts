@@ -24,6 +24,14 @@ export class AuthService {
     return crypto.createHash("sha256").update(rawToken).digest("hex");
   }
 
+  public signToken(payload: JwtUserPayload): string {
+    const secret = process.env.JWT_SECRET;
+    if (!secret) {
+      throw new Error("JWT_SECRET no está definido en las variables de entorno");
+    }
+    return jwt.sign(payload, secret, { expiresIn: "24h" });
+  }
+
   public async login(uaa_email: string, password: string) {
     const user = await User.findOne({
       where: { uaa_email, is_enabled: true },
@@ -46,14 +54,11 @@ export class AuthService {
       id: user.id,
       uaa_email: user.uaa_email,
       is_driver: Boolean(user.is_driver),
+      first_name: user.first_name,
+      last_name: user.last_name,
     };
 
-    const secret = process.env.JWT_SECRET;
-    if (!secret) {
-      throw new Error("JWT_SECRET no está definido en las variables de entorno");
-    }
-
-    const token = jwt.sign(payload, secret, { expiresIn: "24h" });
+    const token = this.signToken(payload);
 
     return {
       token,

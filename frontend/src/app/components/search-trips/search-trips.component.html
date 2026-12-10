@@ -13,8 +13,8 @@
     </div>
 
     <!-- Buscador -->
-    <form [formGroup]="searchForm" (ngSubmit)="onSearch()" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-6 mb-8 flex flex-col md:flex-row gap-4">
-      <div class="flex-1 relative flex items-center">
+    <form [formGroup]="searchForm" (ngSubmit)="onSearch()" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-6 mb-8 grid grid-cols-1 md:grid-cols-12 gap-3.5 items-center">
+      <div class="md:col-span-4 relative flex items-center">
         <i class="fa-regular fa-circle-dot absolute left-4 text-[#00468C] text-sm pointer-events-none"></i>
         <input 
           formControlName="origin" 
@@ -24,7 +24,7 @@
         >
       </div>
 
-      <div class="flex-1 relative flex items-center">
+      <div class="md:col-span-4 relative flex items-center">
         <i class="fa-solid fa-location-dot absolute left-4 text-emerald-600 text-sm pointer-events-none"></i>
         <input 
           formControlName="destination" 
@@ -34,11 +34,22 @@
         >
       </div>
 
-      <div class="flex gap-2">
+      <div class="md:col-span-2 relative flex items-center">
+        <i class="fa-regular fa-calendar absolute left-3.5 text-[#0052A5] text-sm pointer-events-none"></i>
+        <input
+          formControlName="date"
+          type="date"
+          [min]="minDate"
+          aria-label="Fecha de salida"
+          class="w-full pl-10 pr-3 py-3 bg-[#F4F8FC] border border-transparent rounded-xl text-xs sm:text-sm font-medium text-slate-800 focus:bg-white focus:border-[#0052A5] focus:ring-2 focus:ring-[#0052A5]/15 transition-all"
+        >
+      </div>
+
+      <div class="md:col-span-2 flex gap-2">
         <button 
           type="button" 
           (click)="onClear()"
-          class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-3 px-4 rounded-xl shadow-sm transition-all"
+          class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-3 px-3.5 rounded-xl shadow-sm transition-all shrink-0"
           title="Limpiar filtros"
         >
           <i class="fa-solid fa-eraser"></i>
@@ -46,7 +57,7 @@
         <button 
           type="submit" 
           [disabled]="isLoading" 
-          class="bg-[#00468C] hover:bg-[#00356B] text-white font-bold py-3 px-8 rounded-xl shadow-sm transition-all disabled:opacity-50 flex-1 flex items-center justify-center gap-2"
+          class="bg-[#00468C] hover:bg-[#00356B] text-white font-bold py-3 px-4 rounded-xl shadow-sm transition-all disabled:opacity-50 flex-1 flex items-center justify-center gap-2 text-sm"
         >
           @if (isLoading) {
             <i class="fa-solid fa-circle-notch fa-spin text-sm"></i>

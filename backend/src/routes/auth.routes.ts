@@ -8,6 +8,7 @@ import {
 import { validate } from "../middlewares/validateData.js";
 import { verifyToken, requireDriver } from "../middlewares/auth.middleware.js";
 import { verifyEmailValidator, resendVerificationValidator } from "../validators/auth.validator.js";
+import { updateProfileValidator } from "../validators/auth.validator.js";
 
 const authController = new AuthController();
 
@@ -37,6 +38,14 @@ export class AuthRoutes {
       updatePhoneValidator,
       validate,
       authController.updatePhone,
+    );
+    
+    router.patch(
+      "/profile",
+      verifyToken,
+      updateProfileValidator,
+      validate,
+      authController.updateProfile,
     );
 
     router.get("/driver-check", verifyToken, requireDriver, (req, res) => {

@@ -10,7 +10,9 @@ import {
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { TripService } from '../../services/trip.service';
+import { VehicleService } from '../../services/vehicle.service';
 import { TripRequest } from '../../models/trip.model';
+import { Vehicle } from '../../models/vehicle.model';
 import { ApiResponse } from '../../models/api-response.model';
 import { NavbarComponent } from '../../shared/navbar/navbar.component';
 import { MapDestinationPickerComponent } from '../../shared/map-destination-picker/map-destination-picker.component';
@@ -25,7 +27,12 @@ import { DestinationSelection } from '../../models/google-maps.types';
 export class PublishTripComponent implements OnInit {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly tripService = inject(TripService);
+  private readonly vehicleService = inject(VehicleService);
   private readonly router = inject(Router);
+
+  vehicles: Vehicle[] = [];
+  isLoadingVehicles = true;
+  vehiclesError = '';
 
   successMessage = '';
   errorMessage = '';
@@ -34,6 +41,7 @@ export class PublishTripComponent implements OnInit {
   mapResetCounter = 0;
 
   tripForm = this.fb.group({
+    vehicle_id: new FormControl<number | null>(null, [Validators.required, Validators.min(1)]),
     origin_point: ['', Validators.required],
     destination_point: ['', Validators.required],
     destination_lat: new FormControl<number | null>(null),
@@ -45,6 +53,30 @@ export class PublishTripComponent implements OnInit {
 
   ngOnInit(): void {
     this.minDateTime = this.getLocalDateTimeString();
+    this.loadVehicles();
+  }
+
+  private loadVehicles(): void {
+    this.isLoadingVehicles = true;
+    this.vehiclesError = '';
+
+    this.vehicleService.getMyVehicles().subscribe({
+      next: (list: Vehicle[]) => {
+        this.vehicles = list;
+        this.isLoadingVehicles = false;
+        if (list.length > 0) {
+          this.tripForm.controls.vehicle_id.setValue(list[0].id);
+        } else {
+          this.tripForm.controls.vehicle_id.setValue(null);
+        }
+      },
+      error: (err: HttpErrorResponse) => {
+        this.vehicles = [];
+        this.isLoadingVehicles = false;
+        this.vehiclesError =
+          err.error?.message || 'No se pudieron cargar tus vehículos registrados.';
+      }
+    });
   }
 
   private getLocalDateTimeString(): string {
@@ -82,13 +114,14 @@ export class PublishTripComponent implements OnInit {
   onSubmit(): void {
     if (this.isSubmitting) return;
 
-    if (this.tripForm.valid) {
+    if (this.tripForm.valid && this.tripForm.controls.vehicle_id.value !== null) {
       this.isSubmitting = true;
       this.errorMessage = '';
       this.successMessage = '';
 
       const raw = this.tripForm.getRawValue();
       const payload: TripRequest = {
+        vehicle_id: Number(raw.vehicle_id),
         origin_point: raw.origin_point,
         destination_point: raw.destination_point,
         total_seats: raw.total_seats,
@@ -109,6 +142,7 @@ export class PublishTripComponent implements OnInit {
           this.errorMessage = '';
           this.minDateTime = this.getLocalDateTimeString();
           this.tripForm.reset({
+            vehicle_id: this.vehicles[0]?.id ?? null,
             total_seats: 3,
             price_per_seat: 35,
             destination_lat: null,

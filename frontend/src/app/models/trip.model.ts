@@ -1,4 +1,5 @@
 export interface TripRequest {
+  vehicle_id: number;
   origin_point: string;
   destination_point: string;
   destination_lat?: number | null;
