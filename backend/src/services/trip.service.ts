@@ -63,6 +63,20 @@ export class TripService {
     });
   }
 
+  public async getVehicleByIdForDriver(
+    vehicleId: number,
+    driverId: number
+  ): Promise<Vehicle | null> {
+    return await Vehicle.findOne({
+      where: {
+        id: vehicleId,
+        user_id: driverId,
+        is_enabled: true,
+      },
+      attributes: ["id"],
+    });
+  }
+
   public async create(tripData: ITrip): Promise<Trip> {
     return await Trip.create({
       driver_id: Number(tripData.driver_id),
