@@ -15,8 +15,9 @@ export class VerifyEmailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly authService = inject(AuthService);
 
-  status: 'loading' | 'success' | 'error' = 'loading';
-  message = 'Verificando tu correo institucional...';
+  status: 'pending' | 'loading' | 'success' | 'error' = 'pending';
+  message = 'Haz clic en el botón para confirmar tu correo institucional y activar tu cuenta.';
+  private token = '';
 
   ngOnInit(): void {
     const token = this.route.snapshot.queryParamMap.get('token')?.trim();
@@ -27,7 +28,17 @@ export class VerifyEmailComponent implements OnInit {
       return;
     }
 
-    this.authService.verifyEmail({ token }).subscribe({
+    this.token = token;
+    this.status = 'pending';
+  }
+
+  confirmVerification(): void {
+    if (!this.token || this.status === 'loading') return;
+
+    this.status = 'loading';
+    this.message = 'Verificando tu correo institucional...';
+
+    this.authService.verifyEmail({ token: this.token }).subscribe({
       next: (res: ApiResponse) => {
         this.status = 'success';
         this.message = res.message || 'Correo verificado exitosamente. Ya puedes iniciar sesión.';

@@ -29,6 +29,8 @@ export class VehicleController {
         id: user.id,
         uaa_email: user.uaa_email,
         is_driver: true,
+        ...(user.first_name ? { first_name: user.first_name } : {}),
+        ...(user.last_name ? { last_name: user.last_name } : {}),
       };
 
       const token = jwt.sign(updatedPayload, secret, { expiresIn: "24h" });

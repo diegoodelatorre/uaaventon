@@ -456,7 +456,7 @@
           <strong class="block text-xs font-extrabold text-slate-900 mb-3">Cuenta</strong>
           <a routerLink="/login" class="block text-xs text-slate-500 hover:text-[#00468C]">Iniciar sesión</a>
           <a routerLink="/register" class="block text-xs text-slate-500 hover:text-[#00468C]">Crear cuenta</a>
-          <a routerLink="/dashboard" class="block text-xs text-slate-500 hover:text-[#00468C]">Mi perfil</a>
+          <a [routerLink]="isAuthenticated ? '/profile' : '/login'" class="block text-xs text-slate-500 hover:text-[#00468C]">Mi perfil</a>
         </div>
 
         <div class="md:col-span-3 space-y-2.5">

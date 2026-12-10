@@ -1,0 +1,324 @@
+<div class="min-h-screen bg-[#F8FAFC] flex flex-col font-['Inter',sans-serif] pb-24 md:pb-12">
+
+  <app-navbar />
+
+  <main class="max-w-5xl mx-auto w-full px-4 sm:px-6 pt-8">
+    <div class="mb-6">
+      <span class="text-xs font-bold uppercase tracking-wider text-[#0052A5] block mb-1">
+        MI CUENTA
+      </span>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+        Perfil de estudiante
+      </h1>
+      <p class="text-sm text-slate-500 mt-1">
+        Consulta tu información institucional, estadísticas de viaje y actualiza tus datos personales.
+      </p>
+    </div>
+
+    @if (isLoading) {
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-12 text-center">
+        <i class="fa-solid fa-circle-notch fa-spin text-2xl text-[#0052A5] mb-3"></i>
+        <p class="text-sm font-medium text-slate-500">Cargando tu perfil...</p>
+      </div>
+    } @else if (loadError) {
+      <div class="bg-white rounded-2xl border border-red-200 shadow-sm p-8 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center text-xl mx-auto mb-4">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h2 class="text-lg font-extrabold text-slate-900 mb-1">No se pudo cargar tu perfil</h2>
+        <p class="text-sm text-slate-500 mb-6">{{ loadError }}</p>
+        <a
+          routerLink="/dashboard"
+          class="inline-flex items-center gap-2 bg-[#00468C] hover:bg-[#00356B] text-white font-semibold text-xs py-3 px-5 rounded-xl transition-all"
+        >
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>Volver al inicio</span>
+        </a>
+      </div>
+    } @else if (user) {
+
+      <!-- Encabezado de identidad -->
+      <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 sm:p-8 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-[#00468C] text-white text-xl font-extrabold flex items-center justify-center shadow-sm shrink-0">
+              {{ userInitials }}
+            </div>
+            <div class="min-w-0">
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 truncate">
+                {{ user.first_name }} {{ user.last_name }}
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500 truncate mt-0.5">
+                <i class="fa-regular fa-envelope mr-1.5 text-[#0052A5]"></i>{{ user.uaa_email }}
+              </p>
+              <div class="flex flex-wrap items-center gap-2 mt-2.5">
+                @if (user.is_driver) {
+                  <span class="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-car"></i> Conductor
+                  </span>
+                } @else {
+                  <span class="px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#00468C] text-[11px] font-bold inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-user"></i> Pasajero
+                  </span>
+                }
+
+                @if (user.is_verified) {
+                  <span class="px-3 py-1 rounded-full bg-[#F4F8FC] border border-blue-100 text-[#0052A5] text-[11px] font-bold inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-check text-emerald-500"></i> Cuenta UAA verificada
+                  </span>
+                }
+              </div>
+            </div>
+          </div>
+
+          @if (user.created_at) {
+            <div class="sm:text-right bg-[#F8FAFC] border border-slate-200/80 rounded-xl px-4 py-3 shrink-0 self-start sm:self-center">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">MIEMBRO DESDE</span>
+              <strong class="text-xs font-extrabold text-slate-800">
+                <i class="fa-regular fa-calendar text-[#0052A5] mr-1"></i>
+                {{ user.created_at | date:'dd/MM/yyyy' }}
+              </strong>
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- Estadísticas -->
+      <section class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">CALIF. CONDUCTOR</span>
+            <i class="fa-solid fa-star text-amber-400 text-sm"></i>
+          </div>
+          <strong class="text-2xl font-extrabold text-slate-900">{{ user.driver_rating }}</strong>
+          <span class="block text-[11px] text-slate-500 mt-0.5">de 5.00 estrellas</span>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">CALIF. PASAJERO</span>
+            <i class="fa-solid fa-star text-amber-400 text-sm"></i>
+          </div>
+          <strong class="text-2xl font-extrabold text-slate-900">{{ user.passenger_rating }}</strong>
+          <span class="block text-[11px] text-slate-500 mt-0.5">de 5.00 estrellas</span>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">COMO CONDUCTOR</span>
+            <i class="fa-solid fa-route text-[#0052A5] text-sm"></i>
+          </div>
+          <strong class="text-2xl font-extrabold text-[#00468C]">{{ stats.trips_as_driver }}</strong>
+          <span class="block text-[11px] text-slate-500 mt-0.5">
+            {{ stats.completed_trips_as_driver }} finalizados
+          </span>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">COMO PASAJERO</span>
+            <i class="fa-solid fa-ticket text-emerald-600 text-sm"></i>
+          </div>
+          <strong class="text-2xl font-extrabold text-emerald-700">{{ stats.trips_as_passenger }}</strong>
+          <span class="block text-[11px] text-slate-500 mt-0.5">
+            {{ stats.completed_trips_as_passenger }} finalizados
+          </span>
+        </div>
+
+        <a
+          routerLink="/vehicle-register"
+          class="col-span-2 lg:col-span-1 bg-white hover:border-[#0052A5]/40 rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 transition-colors block"
+        >
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">VEHÍCULOS</span>
+            <i class="fa-solid fa-car-side text-[#00468C] text-sm"></i>
+          </div>
+          <strong class="text-2xl font-extrabold text-slate-900">{{ stats.vehicles_count }}</strong>
+          <span class="block text-[11px] text-[#0052A5] font-semibold mt-0.5">
+            Administrar flota →
+          </span>
+        </a>
+      </section>
+
+      <!-- Formulario editable + Datos solo lectura -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+
+        <section class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 sm:p-8">
+          <div class="flex items-center gap-3.5 pb-5 mb-6 border-b border-slate-100">
+            <div class="w-10 h-10 rounded-xl bg-[#F4F8FC] text-[#00468C] flex items-center justify-center text-base shrink-0">
+              <i class="fa-solid fa-user-pen"></i>
+            </div>
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#0052A5] block">DATOS EDITABLES</span>
+              <h2 class="text-lg font-extrabold text-slate-900">Información personal</h2>
+            </div>
+          </div>
+
+          <form [formGroup]="profileForm" (ngSubmit)="onSubmit()" class="space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-800 mb-2">Nombre(s)</label>
+                <div class="relative flex items-center">
+                  <i class="fa-regular fa-user absolute left-4 text-slate-400 text-sm pointer-events-none"></i>
+                  <input
+                    formControlName="first_name"
+                    type="text"
+                    maxlength="50"
+                    class="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:border-[#0052A5] focus:ring-2 focus:ring-[#0052A5]/15 transition-all"
+                  >
+                </div>
+                @if (profileForm.controls.first_name.invalid && profileForm.controls.first_name.touched) {
+                  <span class="text-red-500 text-xs font-medium mt-1.5 block">
+                    <i class="fa-solid fa-circle-exclamation mr-1"></i> El nombre es obligatorio.
+                  </span>
+                }
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-800 mb-2">Apellidos</label>
+                <div class="relative flex items-center">
+                  <i class="fa-regular fa-user absolute left-4 text-slate-400 text-sm pointer-events-none"></i>
+                  <input
+                    formControlName="last_name"
+                    type="text"
+                    maxlength="50"
+                    class="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:border-[#0052A5] focus:ring-2 focus:ring-[#0052A5]/15 transition-all"
+                  >
+                </div>
+                @if (profileForm.controls.last_name.invalid && profileForm.controls.last_name.touched) {
+                  <span class="text-red-500 text-xs font-medium mt-1.5 block">
+                    <i class="fa-solid fa-circle-exclamation mr-1"></i> Los apellidos son obligatorios.
+                  </span>
+                }
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-800 mb-2">Número de celular (WhatsApp)</label>
+              <div class="relative flex items-center">
+                <i class="fa-solid fa-phone absolute left-4 text-slate-400 text-sm pointer-events-none"></i>
+                <input
+                  formControlName="phone_number"
+                  type="tel"
+                  maxlength="10"
+                  inputmode="numeric"
+                  placeholder="4491234567"
+                  class="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:border-[#0052A5] focus:ring-2 focus:ring-[#0052A5]/15 transition-all"
+                >
+              </div>
+              @if (profileForm.controls.phone_number.invalid && profileForm.controls.phone_number.touched) {
+                <span class="text-red-500 text-xs font-medium mt-1.5 block">
+                  <i class="fa-solid fa-circle-exclamation mr-1"></i> Debe ser un número válido de 10 dígitos numéricos.
+                </span>
+              }
+            </div>
+
+            @if (user.is_driver) {
+              <div>
+                <label class="block text-xs font-bold text-slate-800 mb-2">Número de Licencia de Conducir</label>
+                <div class="relative flex items-center">
+                  <i class="fa-regular fa-id-card absolute left-4 text-slate-400 text-sm pointer-events-none"></i>
+                  <input
+                    formControlName="license_number"
+                    type="text"
+                    maxlength="50"
+                    placeholder="Ej. A-1234567"
+                    class="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 uppercase focus:outline-none focus:border-[#0052A5] focus:ring-2 focus:ring-[#0052A5]/15 transition-all"
+                  >
+                </div>
+                @if (profileForm.controls.license_number.invalid && profileForm.controls.license_number.touched) {
+                  <span class="text-red-500 text-xs font-medium mt-1.5 block">
+                    <i class="fa-solid fa-circle-exclamation mr-1"></i> Ingresa un número de licencia válido (mínimo 3 caracteres).
+                  </span>
+                }
+              </div>
+            }
+
+            <div class="pt-4 border-t border-slate-100 flex justify-end">
+              <button
+                type="submit"
+                [disabled]="profileForm.invalid || profileForm.pristine || isSaving"
+                class="w-full sm:w-auto bg-[#00468C] hover:bg-[#00356B] text-white font-semibold py-3 px-6 rounded-xl shadow-sm transition-all inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+              >
+                @if (isSaving) {
+                  <i class="fa-solid fa-circle-notch fa-spin text-xs"></i>
+                  <span>Guardando cambios...</span>
+                } @else {
+                  <i class="fa-solid fa-floppy-disk text-xs"></i>
+                  <span>Guardar cambios</span>
+                }
+              </button>
+            </div>
+
+            @if (successMessage) {
+              <div class="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold text-center rounded-xl">
+                <i class="fa-solid fa-circle-check mr-1"></i> {{ successMessage }}
+              </div>
+            }
+            @if (errorMessage) {
+              <div class="p-3.5 bg-red-50 border border-red-200 text-red-700 text-xs font-semibold text-center rounded-xl">
+                <i class="fa-solid fa-triangle-exclamation mr-1"></i> {{ errorMessage }}
+              </div>
+            }
+          </form>
+        </section>
+
+        <aside class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 space-y-5">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#0052A5] block mb-1">
+              DATOS PROTEGIDOS
+            </span>
+            <h3 class="text-base font-extrabold text-slate-900">Información institucional</h3>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <div class="bg-[#F8FAFC] border border-slate-200/80 rounded-xl p-3.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                CORREO INSTITUCIONAL
+              </span>
+              <strong class="text-slate-800 font-bold break-all">{{ user.uaa_email }}</strong>
+            </div>
+
+            <div class="bg-[#F8FAFC] border border-slate-200/80 rounded-xl p-3.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                ROL ACTUAL
+              </span>
+              <strong class="text-slate-800 font-bold">
+                {{ user.is_driver ? 'Conductor y Pasajero' : 'Pasajero' }}
+              </strong>
+            </div>
+
+            <div class="bg-[#F8FAFC] border border-slate-200/80 rounded-xl p-3.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                ESTADO DE VERIFICACIÓN
+              </span>
+              <strong class="text-emerald-700 font-bold inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-shield-check"></i>
+                {{ user.is_verified ? 'Correo verificado' : 'Pendiente' }}
+              </strong>
+            </div>
+          </div>
+
+          <div class="bg-[#F4F8FC] border border-blue-100 rounded-xl p-3.5 text-[11px] text-slate-600 leading-relaxed flex items-start gap-2.5">
+            <i class="fa-solid fa-lock text-[#0052A5] mt-0.5 shrink-0"></i>
+            <span>
+              Tu correo institucional, rol y calificaciones son administrados automáticamente por la plataforma para proteger la seguridad de la comunidad UAA.
+            </span>
+          </div>
+
+          @if (!user.is_driver) {
+            <a
+              routerLink="/vehicle-register"
+              class="w-full bg-[#EEF4FA] hover:bg-blue-100/80 text-[#00468C] font-bold text-xs py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition-colors"
+            >
+              <i class="fa-solid fa-car-side"></i>
+              <span>Activar modo conductor</span>
+            </a>
+          }
+        </aside>
+
+      </div>
+    }
+  </main>
+
+</div>
