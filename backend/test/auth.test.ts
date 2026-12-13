@@ -33,7 +33,7 @@ describe("Integration Tests - Authentication (/api/auth)", () => {
       );
     });
 
-    it("debería rechazar un usuario ya registrado y verificado (HTTP 400)", async () => {
+    it("debería rechazar un usuario ya registrado y verificado (HTTP 409)", async () => {
       vi.spyOn(User, "findOne").mockResolvedValue({
         id: 1,
         uaa_email: "diego@edu.uaa.mx",
@@ -48,11 +48,11 @@ describe("Integration Tests - Authentication (/api/auth)", () => {
         password: "Password123",
       });
 
-      expect(response.status).toBe(400);
+      expect(response.status).toBe(409);
       expect(response.body.message).toBe("El usuario ya está registrado");
     });
 
-    it("debería indicar si el correo ya existe pero está pendiente de verificación (HTTP 400)", async () => {
+    it("debería indicar si el correo ya existe pero está pendiente de verificación (HTTP 409)", async () => {
       vi.spyOn(User, "findOne").mockResolvedValue({
         id: 1,
         uaa_email: "diego@edu.uaa.mx",
@@ -67,7 +67,7 @@ describe("Integration Tests - Authentication (/api/auth)", () => {
         password: "Password123",
       });
 
-      expect(response.status).toBe(400);
+      expect(response.status).toBe(409);
       expect(response.body.message).toBe(
         "Este correo ya está registrado pero pendiente de verificación. Revisa tu bandeja o reenvía el enlace."
       );
@@ -282,6 +282,25 @@ describe("Integration Tests - Authentication (/api/auth)", () => {
         .send({ uaa_email: "diego@edu.uaa.mx" });
 
       expect(response.status).toBe(429);
+    });
+
+    it("debería devolver 409 si la cuenta ya está verificada", async () => {
+      vi.spyOn(User, "findOne").mockResolvedValue({
+        id: 20,
+        first_name: "Diego",
+        uaa_email: "diego@edu.uaa.mx",
+        is_enabled: true,
+        is_verified: true,
+      } as unknown as User);
+
+      const response = await request(app)
+        .post("/api/auth/resend-verification")
+        .send({ uaa_email: "diego@edu.uaa.mx" });
+
+      expect(response.status).toBe(409);
+      expect(response.body.message).toBe(
+        "Esta cuenta ya se encuentra verificada. Puedes iniciar sesión."
+      );
     });
   });
 });

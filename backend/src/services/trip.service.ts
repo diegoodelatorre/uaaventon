@@ -7,6 +7,7 @@ import {
   Vehicle,
   type ITrip,
 } from "../models/index.js";
+import { checkScheduleConflict } from "../utils/scheduleConflict.util.js";
 
 const TRIP_PUBLIC_ATTRIBUTES = [
   "id",
@@ -78,23 +79,47 @@ export class TripService {
   }
 
   public async create(tripData: ITrip): Promise<Trip> {
-    return await Trip.create({
-      driver_id: Number(tripData.driver_id),
-      vehicle_id: Number(tripData.vehicle_id),
-      origin_point: tripData.origin_point,
-      destination_point: tripData.destination_point,
-      destination_lat:
-        tripData.destination_lat !== undefined && tripData.destination_lat !== null
-          ? Number(tripData.destination_lat)
-          : null,
-      destination_lng:
-        tripData.destination_lng !== undefined && tripData.destination_lng !== null
-          ? Number(tripData.destination_lng)
-          : null,
-      total_seats: Number(tripData.total_seats),
-      available_seats: Number(tripData.available_seats ?? tripData.total_seats),
-      price_per_seat: Number(tripData.price_per_seat),
-      departure_datetime: new Date(tripData.departure_datetime),
+    return await sequelize.transaction(async (t) => {
+      const conflict = await checkScheduleConflict(
+        Number(tripData.driver_id),
+        tripData.departure_datetime,
+        { transaction: t }
+      );
+
+      if (conflict.hasConflict) {
+        const detail =
+          conflict.role === "driver"
+            ? "un viaje publicado"
+            : "una reserva activa";
+        throw new TripError(
+          409,
+          `Conflicto de horario: ya tienes ${detail} dentro de un rango de 20 minutos respecto a esa hora de salida.`
+        );
+      }
+
+      return await Trip.create(
+        {
+          driver_id: Number(tripData.driver_id),
+          vehicle_id: Number(tripData.vehicle_id),
+          origin_point: tripData.origin_point,
+          destination_point: tripData.destination_point,
+          destination_lat:
+            tripData.destination_lat !== undefined &&
+            tripData.destination_lat !== null
+              ? Number(tripData.destination_lat)
+              : null,
+          destination_lng:
+            tripData.destination_lng !== undefined &&
+            tripData.destination_lng !== null
+              ? Number(tripData.destination_lng)
+              : null,
+          total_seats: Number(tripData.total_seats),
+          available_seats: Number(tripData.total_seats),
+          price_per_seat: Number(tripData.price_per_seat),
+          departure_datetime: new Date(tripData.departure_datetime),
+        },
+        { transaction: t }
+      );
     });
   }
 
@@ -266,7 +291,7 @@ export class TripService {
   public async completeTrip(tripId: number, driverId: number): Promise<void> {
     const trip = await Trip.findByPk(tripId);
 
-    if (!trip) {
+    if (!trip || !trip.is_enabled) {
       throw new TripError(404, "Viaje no encontrado");
     }
 
@@ -276,7 +301,7 @@ export class TripService {
 
     if (trip.status !== "scheduled" && trip.status !== "in_progress") {
       throw new TripError(
-        400,
+        409,
         "Este viaje no puede finalizarse en su estado actual"
       );
     }
@@ -285,7 +310,7 @@ export class TripService {
       new Date(trip.departure_datetime).getTime() + 20 * 60 * 1000;
     if (Date.now() < minCompleteTime) {
       throw new TripError(
-        400,
+        409,
         "Solo puedes finalizar el viaje después de 20 minutos de la hora de salida"
       );
     }
@@ -303,7 +328,7 @@ export class TripService {
         lock: t.LOCK.UPDATE,
       });
 
-      if (!trip) {
+      if (!trip || !trip.is_enabled) {
         throw new TripError(404, "Viaje no encontrado");
       }
 
@@ -312,7 +337,7 @@ export class TripService {
       }
 
       if (trip.status !== "scheduled") {
-        throw new TripError(400, "Solo se pueden cancelar viajes programados");
+        throw new TripError(409, "Solo se pueden cancelar viajes programados");
       }
 
       // No se borran ni alteran los registros de trip_passengers para que el pasajero vea el estado canceled

@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import app from "../src/app.js";
 import sequelize from "../src/conf/db.js";
-import { Trip, TripPassenger } from "../src/models/index.js";
+import { Trip, TripPassenger, User, Vehicle } from "../src/models/index.js";
 
 describe("Integration Tests - JWT Enforcement & Bookings (/api/trips, /api/bookings)", () => {
   let passengerToken: string;
@@ -113,7 +113,7 @@ describe("Integration Tests - JWT Enforcement & Bookings (/api/trips, /api/booki
       expect(response.body.message).toBe("Viaje no encontrado");
     });
 
-    it("debería devolver 400 si el viaje ya pasó o no está programado", async () => {
+    it("debería devolver 409 si el viaje ya pasó o no está programado", async () => {
       mockTransaction();
       vi.spyOn(Trip, "findByPk").mockResolvedValue({
         id: 1,
@@ -129,7 +129,7 @@ describe("Integration Tests - JWT Enforcement & Bookings (/api/trips, /api/booki
         .set("Authorization", `Bearer ${passengerToken}`)
         .send({ trip_id: 1 });
 
-      expect(response.status).toBe(400);
+      expect(response.status).toBe(409);
       expect(response.body.message).toBe(
         "Este viaje ya no está disponible para reservas"
       );
@@ -219,6 +219,7 @@ describe("Integration Tests - JWT Enforcement & Bookings (/api/trips, /api/booki
         decrement: decrementMock,
       } as unknown as Trip);
       vi.spyOn(TripPassenger, "findOne").mockResolvedValue(null);
+      vi.spyOn(Trip, "findOne").mockResolvedValue(null);
       const createBookingMock = vi
         .spyOn(TripPassenger, "create")
         .mockResolvedValue({
@@ -241,6 +242,134 @@ describe("Integration Tests - JWT Enforcement & Bookings (/api/trips, /api/booki
       expect(decrementMock).toHaveBeenCalledWith(
         "available_seats",
         expect.objectContaining({ by: 1 })
+      );
+    });
+
+    it("debería devolver 409 si el pasajero ya tiene otra reserva activa dentro de ±20 minutos", async () => {
+      mockTransaction();
+      vi.spyOn(Trip, "findByPk").mockResolvedValue({
+        id: 1,
+        driver_id: 2,
+        is_enabled: true,
+        status: "scheduled",
+        available_seats: 2,
+        departure_datetime: futureDate,
+      } as unknown as Trip);
+      vi.spyOn(Trip, "findOne").mockResolvedValue(null);
+      vi.spyOn(TripPassenger, "findOne")
+        .mockResolvedValueOnce(null) // misma reserva
+        .mockResolvedValueOnce({ trip_id: 99 } as unknown as TripPassenger); // conflicto ±20 min
+
+      const response = await request(app)
+        .post("/api/bookings")
+        .set("Authorization", `Bearer ${passengerToken}`)
+        .send({ trip_id: 1 });
+
+      expect(response.status).toBe(409);
+      expect(response.body.message).toContain("Conflicto de horario");
+    });
+
+    it("debería devolver 409 si el usuario ya publicó un viaje como conductor dentro de ±20 minutos", async () => {
+      mockTransaction();
+      vi.spyOn(Trip, "findByPk").mockResolvedValue({
+        id: 1,
+        driver_id: 99,
+        is_enabled: true,
+        status: "scheduled",
+        available_seats: 2,
+        departure_datetime: futureDate,
+      } as unknown as Trip);
+      vi.spyOn(TripPassenger, "findOne").mockResolvedValue(null);
+      vi.spyOn(Trip, "findOne").mockResolvedValue({
+        id: 50,
+        departure_datetime: futureDate,
+      } as unknown as Trip);
+
+      const response = await request(app)
+        .post("/api/bookings")
+        .set("Authorization", `Bearer ${driverToken}`)
+        .send({ trip_id: 1 });
+
+      expect(response.status).toBe(409);
+      expect(response.body.message).toContain("viaje publicado");
+    });
+  });
+
+  describe("Schedule Conflict on POST /api/trips & JSON Error Handlers (US23)", () => {
+    const futureIso = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+
+    it("debería devolver 409 al publicar un viaje si el conductor ya tiene otro en ±20 minutos", async () => {
+      mockTransaction();
+      vi.spyOn(User, "findByPk").mockResolvedValue({
+        id: 2,
+        is_driver: true,
+      } as unknown as User);
+      vi.spyOn(Vehicle, "findOne").mockResolvedValue({
+        id: 10,
+      } as unknown as Vehicle);
+      vi.spyOn(Trip, "findOne").mockResolvedValue({
+        id: 77,
+        departure_datetime: futureIso,
+      } as unknown as Trip);
+
+      const response = await request(app)
+        .post("/api/trips")
+        .set("Authorization", `Bearer ${driverToken}`)
+        .send({
+          origin_point: "Acceso Norte UAA",
+          destination_point: "Centro",
+          total_seats: 3,
+          price_per_seat: 30,
+          departure_datetime: futureIso,
+        });
+
+      expect(response.status).toBe(409);
+      expect(response.body.message).toContain("Conflicto de horario");
+    });
+
+    it("debería devolver 201 al publicar un viaje sin conflictos en ±20 minutos", async () => {
+      mockTransaction();
+      vi.spyOn(User, "findByPk").mockResolvedValue({
+        id: 2,
+        is_driver: true,
+      } as unknown as User);
+      vi.spyOn(Vehicle, "findOne").mockResolvedValue({
+        id: 10,
+      } as unknown as Vehicle);
+      vi.spyOn(Trip, "findOne").mockResolvedValue(null);
+      vi.spyOn(TripPassenger, "findOne").mockResolvedValue(null);
+      vi.spyOn(Trip, "create").mockResolvedValue({ id: 88 } as unknown as Trip);
+
+      const response = await request(app)
+        .post("/api/trips")
+        .set("Authorization", `Bearer ${driverToken}`)
+        .send({
+          origin_point: "Acceso Norte UAA",
+          destination_point: "Centro",
+          total_seats: 3,
+          price_per_seat: 30,
+          departure_datetime: futureIso,
+        });
+
+      expect(response.status).toBe(201);
+      expect(response.body.message).toBe("Viaje publicado exitosamente");
+    });
+
+    it("debería devolver 404 en JSON para rutas inexistentes bajo /api", async () => {
+      const response = await request(app).get("/api/ruta-inexistente");
+      expect(response.status).toBe(404);
+      expect(response.body).toEqual({ message: "Ruta de API no encontrada" });
+    });
+
+    it("debería devolver 400 en JSON cuando el cuerpo tiene JSON malformado", async () => {
+      const response = await request(app)
+        .post("/api/auth/login")
+        .set("Content-Type", "application/json")
+        .send("{malformed_json");
+
+      expect(response.status).toBe(400);
+      expect(response.body.message).toBe(
+        "JSON malformado en el cuerpo de la petición"
       );
     });
   });
