@@ -48,7 +48,7 @@ export class VehicleController {
         error?.parent?.code === "ER_DUP_ENTRY"
       ) {
         return res
-          .status(400)
+          .status(409)
           .json({ message: "Esa placa ya está registrada en el sistema" });
       }
       console.error("Error en registerVehicle:", error);

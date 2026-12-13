@@ -20,13 +20,13 @@ export class RatingService {
     return await sequelize.transaction(async (t) => {
       const trip = await Trip.findByPk(tripId, { transaction: t });
 
-      if (!trip) {
+      if (!trip || !trip.is_enabled) {
         throw new RatingError(404, "Viaje no encontrado");
       }
 
       if (trip.status !== "completed") {
         throw new RatingError(
-          400,
+          409,
           "Solo puedes calificar viajes que ya han finalizado"
         );
       }

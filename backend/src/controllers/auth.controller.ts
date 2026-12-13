@@ -22,12 +22,12 @@ export class AuthController {
       const existingUser = await userService.findByEmail(uaa_email);
       if (existingUser) {
         if (!existingUser.is_verified) {
-          return res.status(400).json({
+          return res.status(409).json({
             message:
               "Este correo ya está registrado pero pendiente de verificación. Revisa tu bandeja o reenvía el enlace.",
           });
         }
-        return res.status(400).json({ message: "El usuario ya está registrado" });
+        return res.status(409).json({ message: "El usuario ya está registrado" });
       }
 
       const password_hash = await hashPassword(password);
@@ -136,7 +136,7 @@ export class AuthController {
       }
 
       if (user.is_verified) {
-        return res.status(400).json({
+        return res.status(409).json({
           message: "Esta cuenta ya se encuentra verificada. Puedes iniciar sesión.",
         });
       }

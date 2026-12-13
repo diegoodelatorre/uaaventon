@@ -48,9 +48,12 @@ export class TripController {
       });
 
       res.status(201).json({ message: "Viaje publicado exitosamente" });
-    } catch (error) {
+    } catch (error: unknown) {
+      if (error instanceof TripError) {
+        return res.status(error.statusCode).json({ message: error.message });
+      }
       console.error("Error en publishTrip:", error);
-      res.status(500).json({ message: "Error interno del servidor" });
+      return res.status(500).json({ message: "Error interno del servidor" });
     }
   }
 
