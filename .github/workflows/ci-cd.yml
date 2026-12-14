@@ -2,13 +2,13 @@ name: UAAventón CI/CD Pipeline
 
 on:
   push:
-    branches: [development, main]
+    branches: [development, develop, main]
   pull_request:
-    branches: [development, main]
+    branches: [development, develop, main]
 
 jobs:
   backend-tests:
-    name: Backend Build & Integration Tests (Vitest)
+    name: Backend Build, Typecheck & Coverage (Vitest ≥ 90%)
     runs-on: ubuntu-latest
 
     defaults:
@@ -32,7 +32,10 @@ jobs:
       - name: Build TypeScript backend
         run: npm run build
 
-      - name: Run Vitest + Supertest integration suite
+      - name: Typecheck test suite
+        run: npm run typecheck:test
+
+      - name: Run Vitest + Supertest suite with ≥90% coverage threshold
         env:
           NODE_ENV: test
           JWT_SECRET: ci_test_jwt_secret_uaaventon
@@ -41,10 +44,18 @@ jobs:
           DB_NAME: uaaventon_test
           DB_USER: root
           DB_PASSWORD: test_password
-        run: npm test
+        run: npm run test:coverage
+
+      - name: Upload backend coverage report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage-report
+          path: backend/coverage
+          retention-days: 14
 
   frontend-e2e:
-    name: Frontend Build & E2E Tests (Cypress)
+    name: Frontend Build, Unit Tests & Cypress E2E
     runs-on: ubuntu-latest
 
     defaults:
@@ -68,5 +79,16 @@ jobs:
       - name: Build Angular production bundle
         run: npm run build
 
+      - name: Run Angular unit tests (ChromeHeadless)
+        run: npm run test:ci
+
       - name: Run Cypress E2E suite
         run: xvfb-run -a npm run e2e:ci
+
+      - name: Upload Cypress screenshots on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-failure-screenshots
+          path: frontend/cypress/screenshots
+          retention-days: 7
