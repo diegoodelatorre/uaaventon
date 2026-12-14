@@ -1,18 +1,17 @@
-# Use Cases - UAAventon
+# Use Cases - UAAventón
 
 **System Actors:**
-1. **Passenger:** Student searching for a ride to their destination.
-2. **Driver:** Student offering available seats in their vehicle.
+1. **Student (Passenger):** Verified UAA student searching for and booking rides.
+2. **Driver:** Student who has registered at least one vehicle and driver's license (`is_driver = true`) to publish and manage rides.
 
-**Use Case List:**
-- **UC01 - Authentication:** Log in using a `@edu.uaa.mx` email address.
-- **UC02 - Enable Driver Profile:** A user provides their driver's license and accepts terms and conditions to enable vehicle registration (`is_driver = true`).
-- **UC03 - Vehicle Management (Driver):** Register, update, or remove a car.
-- **UC04 - Publish & Manage Trip (Driver):** Create a route specifying origin, destination (using Google Places API), available seats, and fare. Manually update the trip status to "In Progress" or "Completed".
-- **UC05 - Search Trip (Passenger):** Filter available trips by destination or date.
-- **UC06 - Request Seat (Passenger):** Join a published trip.
-- **UC07 - Manage Requests (Driver):** Accept or decline passenger join requests for a trip.
-- **UC08 - Cancellation & Penalties:** Cancel a trip (Driver) or leave a booked seat (Passenger). An automatic rating reduction applies if the cancellation occurs less than 2 hours before the scheduled departure.
-- **UC09 - Rate:** Assign a 1 to 5-star rating upon trip completion.
+**Implemented Use Cases:**
+- **UC01 - Registration & Email Verification:** Register with a `@edu.uaa.mx` account, receive a verification link via Brevo, and explicitly activate the account before logging in.
+- **UC02 - Authentication & Profile Management:** Log in with institutional credentials, view trip/vehicle statistics, and update personal data (`first_name`, `last_name`, `phone_number`, and `license_number` for drivers).
+- **UC03 - Driver Onboarding & Vehicle Management:** Register one or more vehicles (providing driver's license and liability declaration on first registration), automatically upgrading the account to Driver.
+- **UC04 - Publish Trip:** Select a registered vehicle, specify origin, destination (with optional Google Maps Places/pin selection), departure time, seats (1–8), and fare. Enforces ±20-minute cross-role schedule conflict validation.
+- **UC05 - Search & View Trip Details:** Filter upcoming scheduled trips with available seats by origin, destination, and date, and view route details and destination map.
+- **UC06 - Immediate Seat Booking & WhatsApp Coordination:** Book an available seat inside a row-locked transaction (enforcing ±20-minute conflict checks), unlocking direct WhatsApp contact between driver and passenger.
+- **UC07 - Trip Completion & Cancellation with 2-Hour Penalty:** Drivers can complete a trip 20+ minutes after departure; both drivers and passengers can cancel upcoming trips/bookings, incurring an automatic `-0.5` star rating penalty if canceled within 2 hours of departure.
+- **UC08 - Driver Rating:** Confirmed passengers on completed trips assign a single 1–5 star rating to the driver, recalculating `driver_rating`.
 
 ![Use Cases Diagram](./img/use_cases.png)

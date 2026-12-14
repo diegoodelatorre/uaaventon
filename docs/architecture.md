@@ -1,30 +1,31 @@
-# Architecture Design - UAAventon
+# Architecture Design - UAAventón
 
-The UAAventon project follows a Client-Server architecture split into three core layers:
+UAAventón follows a three-tier Client-Server architecture:
 
-1. **Frontend (Client):** Built with Angular. Handles the presentation layer, client-side form validation, and asynchronous communication with the backend via HTTP requests.
-2. **Backend (Server):** Built with Node.js and the Express framework. Acts as a RESTful API processing business logic and interacting with the database layer.
-3. **Database:** MySQL. A relational database management system ensuring data integrity across user records, trips, and vehicle profiles.
+1. **Frontend (Client):** Built with **Angular 19** (Standalone Components), TypeScript, Tailwind CSS v3, and Google Maps JavaScript API (Places New & Geocoding). Handles presentation, reactive form validation, route guards (`authGuard`, `guestGuard`), JWT attachment via HTTP interceptors, and asynchronous REST communication.
+2. **Backend (Server):** Built with **Node.js 20**, **Express 5**, and **TypeScript**. Exposes a layered RESTful API responsible for authentication, authorization, input validation, transactional business logic, and transactional email delivery via Brevo.
+3. **Database:** **MySQL 8** managed through **Sequelize ORM**, ensuring relational integrity across users, vehicles, trips, bookings, and driver ratings.
 
-## Separation of Concerns in Node.js (MVC Pattern + Routing)
+## Layered Backend Architecture
 
-To ensure clean, maintainable, and scalable code, the backend architecture adapts the Model-View-Controller pattern for a REST API by organizing logic across the following directories:
+To maintain strict separation of concerns and testability, the backend is organized into the following layers:
 
-- **`Routes/`:** Defines API endpoints (e.g., `/api/trips`, `/api/users`) and routes incoming traffic to the appropriate controller.
-- **`Controllers/`:** Contains business logic execution. Handles HTTP requests, processes input data (invoking models), and sends HTTP responses (e.g., 200 OK, 400 Bad Request, 500 Server Error).
-- **`Models/`:** Defines data schemas and manages direct SQL queries to MySQL (e.g., creating a user, querying trip records).
-- **`Middlewares/`:** Functions executed before requests reach controller handlers, primarily handling:
-  - Input validation prior to controller execution.
-  - Authentication verification (e.g., validating JWT tokens).
-  - Authorization checks (e.g., verifying user permissions before modifying a trip).
+- **`src/routes/`:** Defines API endpoints (`/api/auth`, `/api/vehicles`, `/api/trips`, `/api/bookings`, `/api/ratings`) and composes middlewares before invoking controllers.
+- **`src/middlewares/`:** Cross-cutting request handlers for JWT authentication (`verifyToken`), role enforcement (`requireDriver`), auth rate limiting (`authRateLimiter`), and validation error formatting (`validate`).
+- **`src/validators/`:** `express-validator` schemas that trim strings, normalize institutional emails to lowercase, enforce column max lengths, and validate numeric/date constraints.
+- **`src/controllers/`:** Orchestrate HTTP request/response lifecycles, extract explicit DTO fields (preventing mass assignment), and translate domain errors into standardized HTTP status codes (`400`, `401`, `403`, `404`, `409`, `413`, `429`, `500`).
+- **`src/services/`:** Encapsulate transactional business logic (`sequelize.transaction` with `LOCK.UPDATE`), ownership checks, 2-hour cancellation penalties, rating recalculation, and Brevo email delivery.
+- **`src/models/`:** Sequelize ORM models and associations (`User`, `Vehicle`, `Trip`, `TripPassenger`, `Rating`).
+- **`src/utils/`:** Reusable helpers for bcrypt password hashing (`password.util.ts`) and cross-role ±20-minute schedule conflict detection (`scheduleConflict.util.ts`).
 
 ## Entity-Relationship (ER) Model
 
-The database schema includes the following core entities to support the defined user stories:
+The database schema consists of five core entities:
 
-- **Users:** Stores account profiles, credentials, and average ratings.
-- **Vehicles:** Associated with a user; stores car specifications and details.
-- **Trips:** Central entity linking the driver, vehicle, schedule, route, and capacity.
-- **Trip_Passengers (Junction Table):** Resolves the many-to-many relationship between passengers and trips while tracking booking statuses.
-- **Ratings:** Stores user feedback and reviews following trip completion.
-![ER Model](./img/er_model.png)`
+- **Users (`users`):** Institutional student accounts (`@edu.uaa.mx`), verification tokens/expiration, driver status, license number, phone number, and driver/passenger ratings.
+- **Vehicles (`vehicles`):** Cars registered by drivers (`1:N` from `users`), with unique license plates.
+- **Trips (`trips`):** Published rides linking a driver and vehicle, origin/destination, optional Google Maps coordinates (`destination_lat`, `destination_lng`), seat capacity, fare, schedule, and lifecycle status.
+- **Trip_Passengers (`trip_passengers`):** Composite-key junction table (`trip_id`, `user_id`) tracking confirmed and canceled bookings.
+- **Ratings (`ratings`):** One-to-five-star driver ratings submitted by confirmed passengers after trip completion.
+
+![ER Model](./img/er_model.png)
