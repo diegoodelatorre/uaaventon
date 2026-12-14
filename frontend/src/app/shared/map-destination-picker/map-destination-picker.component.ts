@@ -25,6 +25,7 @@ import {
   LatLngBoundsLiteral,
   LatLngLiteral
 } from '../../models/google-maps.types';
+import { environment } from '../../../environments/environment';
 
 const UAA_CENTER: LatLngLiteral = { lat: 21.9125, lng: -102.3156 };
 const AGS_BOUNDS: LatLngBoundsLiteral = {
@@ -115,7 +116,7 @@ export class MapDestinationPickerComponent
       this.map = new mapsLib.Map(this.mapContainer.nativeElement, {
         center: UAA_CENTER,
         zoom: 13,
-        mapId: 'DEMO_MAP_ID',
+        mapId: environment.googleMapsMapId,
         streetViewControl: false,
         mapTypeControl: false,
         fullscreenControl: true

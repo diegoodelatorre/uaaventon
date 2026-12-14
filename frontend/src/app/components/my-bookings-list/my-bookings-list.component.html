@@ -1,6 +1,6 @@
 @if (feedbackMessage) {
   <div
-    class="mb-6 p-4 rounded-2xl border text-sm font-semibold flex items-center gap-3 shadow-2xs"
+    class="mb-6 p-4 rounded-2xl border text-sm font-semibold flex items-center gap-3 shadow-sm"
     [class.bg-amber-50]="feedbackIsWarning"
     [class.border-amber-200]="feedbackIsWarning"
     [class.text-amber-800]="feedbackIsWarning"
@@ -40,7 +40,7 @@
           (click)="setStatusFilter(filter.value)"
           class="px-3.5 py-2 rounded-full text-xs font-bold border transition-all inline-flex items-center gap-2"
           [class]="activeStatus === filter.value
-            ? 'bg-[#00468C] text-white border-[#00468C] shadow-2xs'
+            ? 'bg-[#00468C] text-white border-[#00468C] shadow-sm'
             : 'bg-white text-slate-600 border-slate-200 hover:border-[#0052A5]/40'"
         >
           <span>{{ filter.label }}</span>
@@ -61,7 +61,6 @@
     @for (booking of filteredBookings; track booking.trip_id) {
       <article class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 flex flex-col justify-between gap-4">
         <div>
-          <!-- Encabezado: Fecha, Precio y Estados -->
           <div class="flex flex-wrap items-start justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-[11px] font-bold uppercase text-[#0052A5] tracking-wider bg-blue-50 px-2.5 py-1 rounded-md">
@@ -227,7 +226,7 @@
 }
 
 @if (bookingToCancel) {
-  <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6 sm:p-7">
       <div class="flex items-center gap-3 mb-4">
         <div class="w-11 h-11 rounded-xl bg-red-50 text-red-600 flex items-center justify-center text-lg shrink-0">

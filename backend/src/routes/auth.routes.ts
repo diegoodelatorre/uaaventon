@@ -4,11 +4,13 @@ import {
   registerUserValidator,
   loginValidator,
   updatePhoneValidator,
+  verifyEmailValidator,
+  resendVerificationValidator,
+  updateProfileValidator,
 } from "../validators/auth.validator.js";
 import { validate } from "../middlewares/validateData.js";
 import { verifyToken, requireDriver } from "../middlewares/auth.middleware.js";
-import { verifyEmailValidator, resendVerificationValidator } from "../validators/auth.validator.js";
-import { updateProfileValidator } from "../validators/auth.validator.js";
+import { authRateLimiter } from "../middlewares/rateLimit.middleware.js";
 
 const authController = new AuthController();
 
@@ -18,16 +20,18 @@ export class AuthRoutes {
 
     router.post(
       "/register",
+      authRateLimiter,
       registerUserValidator,
       validate,
-      authController.registerUser,
+      authController.registerUser
     );
 
     router.post(
       "/login",
+      authRateLimiter,
       loginValidator,
       validate,
-      authController.loginUser,
+      authController.loginUser
     );
 
     router.get("/me", verifyToken, authController.getProfile);
@@ -37,15 +41,15 @@ export class AuthRoutes {
       verifyToken,
       updatePhoneValidator,
       validate,
-      authController.updatePhone,
+      authController.updatePhone
     );
-    
+
     router.patch(
       "/profile",
       verifyToken,
       updateProfileValidator,
       validate,
-      authController.updateProfile,
+      authController.updateProfile
     );
 
     router.get("/driver-check", verifyToken, requireDriver, (req, res) => {
@@ -57,16 +61,18 @@ export class AuthRoutes {
 
     router.post(
       "/verify-email",
+      authRateLimiter,
       verifyEmailValidator,
       validate,
-      authController.verifyEmail,
+      authController.verifyEmail
     );
 
     router.post(
       "/resend-verification",
+      authRateLimiter,
       resendVerificationValidator,
       validate,
-      authController.resendVerification,
+      authController.resendVerification
     );
 
     return router;

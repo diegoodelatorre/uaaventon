@@ -26,6 +26,7 @@ export class Server {
   }
 
   private configureMiddlewares() {
+    this.server.set("trust proxy", 1);
     this.server.use(helmet());
 
     const allowedOrigins = process.env.CORS_ORIGIN
@@ -39,7 +40,7 @@ export class Server {
       })
     );
 
-    this.server.use(express.json());
+    this.server.use(express.json({ limit: "100kb" }));
     this.server.use("/api", this.routes);
 
     this.server.use("/api", (_req: Request, res: Response) => {
@@ -52,10 +53,18 @@ export class Server {
 
     this.server.use(
       (err: unknown, _req: Request, res: Response, next: NextFunction) => {
+        const httpErr = err as { status?: number; type?: string };
+
+        if (httpErr?.type === "entity.too.large" || httpErr?.status === 413) {
+          res
+            .status(413)
+            .json({ message: "El cuerpo de la petición excede el tamaño permitido" });
+          return;
+        }
+
         if (
           err instanceof SyntaxError &&
-          "status" in err &&
-          (err as { status?: number }).status === 400 &&
+          httpErr?.status === 400 &&
           "body" in err
         ) {
           res
@@ -63,6 +72,7 @@ export class Server {
             .json({ message: "JSON malformado en el cuerpo de la petición" });
           return;
         }
+
         next(err);
       }
     );

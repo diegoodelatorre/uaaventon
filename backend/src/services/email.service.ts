@@ -1,3 +1,12 @@
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export class EmailService {
   private readonly brevoEndpoint = "https://api.brevo.com/v3/smtp/email";
 
@@ -21,6 +30,8 @@ export class EmailService {
     const cleanFrontendUrl = frontendUrl.replace(/\/+$/, "");
     const verificationLink = `${cleanFrontendUrl}/verify-email?token=${encodeURIComponent(rawToken)}`;
 
+    const safeFirstName = escapeHtml(firstName);
+
     const htmlContent = `
       <div style="font-family: 'Inter', Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; background-color: #F8FAFC; color: #0F172A;">
         <div style="background-color: #FFFFFF; border-radius: 16px; border: 1px solid #E2E8F0; padding: 32px;">
@@ -33,7 +44,7 @@ export class EmailService {
             Verifica tu correo institucional
           </h1>
           <p style="font-size: 14px; line-height: 1.6; color: #475569; margin: 0 0 24px;">
-            Hola <strong>${firstName}</strong>, gracias por registrarte en UAAventón. Para activar tu cuenta y confirmar que eres estudiante de la UAA, haz clic en el siguiente botón:
+            Hola <strong>${safeFirstName}</strong>, gracias por registrarte en UAAventón. Para activar tu cuenta y confirmar que eres estudiante de la UAA, haz clic en el siguiente botón:
           </p>
           <div style="text-align: center; margin: 28px 0;">
             <a href="${verificationLink}" style="display: inline-block; background-color: #00468C; color: #FFFFFF; text-decoration: none; font-weight: 700; font-size: 14px; padding: 14px 28px; border-radius: 12px;">

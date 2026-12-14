@@ -372,5 +372,42 @@ describe("Integration Tests - JWT Enforcement & Bookings (/api/trips, /api/booki
         "JSON malformado en el cuerpo de la petición"
       );
     });
+
+    it("debería ignorar available_seats inyectado en POST /api/trips y usar total_seats", async () => {
+      mockTransaction();
+      vi.spyOn(User, "findByPk").mockResolvedValue({
+        id: 2,
+        is_driver: true,
+      } as unknown as User);
+      vi.spyOn(Vehicle, "findOne").mockResolvedValue({
+        id: 10,
+      } as unknown as Vehicle);
+      vi.spyOn(Trip, "findOne").mockResolvedValue(null);
+      vi.spyOn(TripPassenger, "findOne").mockResolvedValue(null);
+      const createSpy = vi
+        .spyOn(Trip, "create")
+        .mockResolvedValue({ id: 90 } as unknown as Trip);
+
+      const response = await request(app)
+        .post("/api/trips")
+        .set("Authorization", `Bearer ${driverToken}`)
+        .send({
+          origin_point: "Acceso Norte UAA",
+          destination_point: "Centro",
+          total_seats: 3,
+          available_seats: 99,
+          price_per_seat: 30,
+          departure_datetime: futureIso,
+        });
+
+      expect(response.status).toBe(201);
+      expect(createSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          total_seats: 3,
+          available_seats: 3,
+        }),
+        expect.any(Object)
+      );
+    });
   });
 });

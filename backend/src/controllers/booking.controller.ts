@@ -16,14 +16,15 @@ export class BookingController {
       await bookingService.bookSeat(Number(req.body.trip_id), userId);
 
       res.status(201).json({ message: "Asiento reservado exitosamente" });
-    } catch (error: any) {
+    } catch (error: unknown) {
       if (error instanceof BookingError) {
         return res.status(error.statusCode).json({ message: error.message });
       }
 
+      const dbErr = error as { name?: string; parent?: { code?: string } };
       if (
-        error?.name === "SequelizeUniqueConstraintError" ||
-        error?.parent?.code === "ER_DUP_ENTRY"
+        dbErr?.name === "SequelizeUniqueConstraintError" ||
+        dbErr?.parent?.code === "ER_DUP_ENTRY"
       ) {
         return res
           .status(409)
@@ -31,7 +32,7 @@ export class BookingController {
       }
 
       console.error("Error en createBooking:", error);
-      res.status(500).json({ message: "Error interno del servidor" });
+      return res.status(500).json({ message: "Error interno del servidor" });
     }
   }
 

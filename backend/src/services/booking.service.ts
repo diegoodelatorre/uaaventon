@@ -205,10 +205,12 @@ export class BookingService {
         });
 
         if (user) {
-          const newRating = Math.max(0, Number(user.passenger_rating) - 0.5);
+          const newRating = Number(
+            Math.max(0, Number(user.passenger_rating) - 0.5).toFixed(2)
+          );
           await user.update(
             { passenger_rating: newRating },
-            { transaction: t },
+            { transaction: t }
           );
         }
 

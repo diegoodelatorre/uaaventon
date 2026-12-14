@@ -2,11 +2,19 @@ import { body } from "express-validator";
 
 export const publishTripValidator = [
   body("origin_point")
+    .isString()
+    .trim()
     .notEmpty()
-    .withMessage("El punto de origen es obligatorio"),
+    .withMessage("El punto de origen es obligatorio")
+    .isLength({ max: 100 })
+    .withMessage("El punto de origen no puede superar los 100 caracteres"),
   body("destination_point")
+    .isString()
+    .trim()
     .notEmpty()
-    .withMessage("El punto de destino es obligatorio"),
+    .withMessage("El punto de destino es obligatorio")
+    .isLength({ max: 100 })
+    .withMessage("El punto de destino no puede superar los 100 caracteres"),
   body("vehicle_id")
     .optional({ values: "null" })
     .isInt({ min: 1 })
