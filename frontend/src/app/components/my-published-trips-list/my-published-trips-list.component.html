@@ -1,6 +1,6 @@
 @if (feedbackMessage) {
   <div
-    class="mb-6 p-4 rounded-2xl border text-sm font-semibold flex items-center gap-3 shadow-2xs"
+    class="mb-6 p-4 rounded-2xl border text-sm font-semibold flex items-center gap-3 shadow-sm"
     [class.bg-amber-50]="feedbackIsWarning"
     [class.border-amber-200]="feedbackIsWarning"
     [class.text-amber-800]="feedbackIsWarning"
@@ -40,7 +40,7 @@
           (click)="setStatusFilter(filter.value)"
           class="px-3.5 py-2 rounded-full text-xs font-bold border transition-all inline-flex items-center gap-2"
           [class]="activeStatus === filter.value
-            ? 'bg-[#00468C] text-white border-[#00468C] shadow-2xs'
+            ? 'bg-[#00468C] text-white border-[#00468C] shadow-sm'
             : 'bg-white text-slate-600 border-slate-200 hover:border-[#0052A5]/40'"
         >
           <span>{{ filter.label }}</span>
@@ -263,7 +263,7 @@
 }
 
 @if (selectedTrip && pendingAction) {
-  <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6 sm:p-7">
       <div class="flex items-center gap-3 mb-4">
         @if (pendingAction === 'complete') {

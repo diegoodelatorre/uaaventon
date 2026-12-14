@@ -23,7 +23,7 @@ export class GoogleMapsLoaderService {
     }
 
     const apiKey = environment.googleMapsApiKey?.trim();
-    if (!apiKey || apiKey === 'TU_API_KEY_DE_GOOGLE_MAPS') {
+    if (!apiKey || apiKey === '__GOOGLE_MAPS_API_KEY__') {
       return Promise.reject(
         new Error('La clave de Google Maps no está configurada.')
       );

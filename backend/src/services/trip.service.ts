@@ -47,6 +47,17 @@ export class TripError extends Error {
   }
 }
 
+export interface PublishTripInput {
+  vehicle_id?: number | null | undefined;
+  origin_point: string;
+  destination_point: string;
+  destination_lat?: number | null | undefined;
+  destination_lng?: number | null | undefined;
+  total_seats: number;
+  price_per_seat: number;
+  departure_datetime: string | Date;
+}
+
 export class TripService {
   public async verifyDriverStatus(driver_id: number): Promise<User | null> {
     return await User.findByPk(driver_id, {
@@ -187,7 +198,8 @@ export class TripService {
   }
 
   public async getTripById(id: number, currentUserId: number) {
-    const trip = await Trip.findByPk(id, {
+    const trip = await Trip.findOne({
+      where: { id, is_enabled: true },
       attributes: [...TRIP_PUBLIC_ATTRIBUTES],
       include: [
         {
@@ -340,7 +352,6 @@ export class TripService {
         throw new TripError(409, "Solo se pueden cancelar viajes programados");
       }
 
-      // No se borran ni alteran los registros de trip_passengers para que el pasajero vea el estado canceled
       await trip.update({ status: "canceled" }, { transaction: t });
 
       const msUntilDeparture =
@@ -374,6 +385,47 @@ export class TripService {
         message: "Viaje cancelado exitosamente",
         penalty_applied: false,
       };
+    });
+  }
+
+  public async publishTrip(
+    driverId: number,
+    input: PublishTripInput
+  ): Promise<Trip> {
+    const user = await this.verifyDriverStatus(driverId);
+    if (!user || !user.is_driver) {
+      throw new TripError(
+        403,
+        "Acceso denegado: Debes registrarte como conductor primero."
+      );
+    }
+
+    const hasExplicitVehicleId =
+      input.vehicle_id !== undefined && input.vehicle_id !== null;
+
+    const vehicle = hasExplicitVehicleId
+      ? await this.getVehicleByIdForDriver(Number(input.vehicle_id), driverId)
+      : await this.getFirstVehicle(driverId);
+
+    if (!vehicle) {
+      throw new TripError(
+        403,
+        hasExplicitVehicleId
+          ? "Acceso denegado: El vehículo seleccionado no existe o no te pertenece."
+          : "Acceso denegado: No tienes ningún vehículo registrado."
+      );
+    }
+
+    return await this.create({
+      driver_id: driverId,
+      vehicle_id: vehicle.id,
+      origin_point: input.origin_point,
+      destination_point: input.destination_point,
+      destination_lat: input.destination_lat ?? null,
+      destination_lng: input.destination_lng ?? null,
+      total_seats: input.total_seats,
+      price_per_seat: input.price_per_seat,
+      departure_datetime: input.departure_datetime,
     });
   }
 }

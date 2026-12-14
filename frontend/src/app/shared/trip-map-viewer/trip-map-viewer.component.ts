@@ -15,6 +15,7 @@ import {
   GoogleMapsMap,
   LatLngLiteral
 } from '../../models/google-maps.types';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-trip-map-viewer',
@@ -79,7 +80,7 @@ export class TripMapViewerComponent
       this.map = new mapsLib.Map(this.mapContainer.nativeElement, {
         center: coords,
         zoom: 15,
-        mapId: 'DEMO_MAP_ID',
+        mapId: environment.googleMapsMapId,
         streetViewControl: false,
         mapTypeControl: false,
         fullscreenControl: true

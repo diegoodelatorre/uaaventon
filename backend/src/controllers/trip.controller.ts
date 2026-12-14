@@ -13,41 +13,34 @@ export class TripController {
         return res.status(401).json({ message: "Usuario no autenticado" });
       }
 
-      const user = await tripService.verifyDriverStatus(driver_id);
-      if (!user || !user.is_driver) {
-        return res.status(403).json({
-          message: "Acceso denegado: Debes registrarte como conductor primero.",
-        });
-      }
+      const {
+        vehicle_id,
+        origin_point,
+        destination_point,
+        destination_lat,
+        destination_lng,
+        total_seats,
+        price_per_seat,
+        departure_datetime,
+      } = req.body;
 
-      const rawVehicleId = req.body.vehicle_id;
-      const hasExplicitVehicleId =
-        rawVehicleId !== undefined &&
-        rawVehicleId !== null &&
-        rawVehicleId !== "";
+      const parsedVehicleId =
+        vehicle_id !== undefined && vehicle_id !== null && vehicle_id !== ""
+          ? Number(vehicle_id)
+          : null;
 
-      const vehicle = hasExplicitVehicleId
-        ? await tripService.getVehicleByIdForDriver(
-            Number(rawVehicleId),
-            driver_id
-          )
-        : await tripService.getFirstVehicle(driver_id);
-
-      if (!vehicle) {
-        return res.status(403).json({
-          message: hasExplicitVehicleId
-            ? "Acceso denegado: El vehículo seleccionado no existe o no te pertenece."
-            : "Acceso denegado: No tienes ningun vehiculo registrado.",
-        });
-      }
-
-      await tripService.create({
-        ...req.body,
-        driver_id,
-        vehicle_id: vehicle.id,
+      await tripService.publishTrip(driver_id, {
+        vehicle_id: parsedVehicleId,
+        origin_point,
+        destination_point,
+        destination_lat,
+        destination_lng,
+        total_seats,
+        price_per_seat,
+        departure_datetime,
       });
 
-      res.status(201).json({ message: "Viaje publicado exitosamente" });
+      return res.status(201).json({ message: "Viaje publicado exitosamente" });
     } catch (error: unknown) {
       if (error instanceof TripError) {
         return res.status(error.statusCode).json({ message: error.message });
