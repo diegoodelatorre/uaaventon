@@ -64,14 +64,14 @@
     } @else if (trip) {
 
       @if (successMessage) {
-        <div class="mb-6 p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold rounded-2xl flex items-center gap-3 shadow-2xs">
+        <div class="mb-6 p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold rounded-2xl flex items-center gap-3 shadow-sm">
           <i class="fa-solid fa-circle-check text-emerald-600 text-lg shrink-0"></i>
           <span>{{ successMessage }}</span>
         </div>
       }
 
       @if (errorMessage) {
-        <div class="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 text-sm font-semibold rounded-2xl flex items-center gap-3 shadow-2xs">
+        <div class="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 text-sm font-semibold rounded-2xl flex items-center gap-3 shadow-sm">
           <i class="fa-solid fa-triangle-exclamation text-red-600 text-lg shrink-0"></i>
           <span>{{ errorMessage }}</span>
         </div>
@@ -81,7 +81,6 @@
 
         <div class="lg:col-span-2 space-y-6">
 
-          <!-- Tarjeta de Ruta y Horario -->
           <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 sm:p-8">
             <div class="flex items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-100">
               <div class="flex items-center gap-3">
@@ -124,7 +123,6 @@
             </div>
           </section>
 
-          <!-- Mapa del destino -->
           @if (destinationCoords; as coords) {
             <app-trip-map-viewer
               [lat]="coords.lat"
@@ -133,7 +131,6 @@
             />
           }
 
-          <!-- Tarjeta de Conductor y Vehículo -->
           <section class="grid grid-cols-1 sm:grid-cols-2 gap-6">
 
             @if (trip.driver) {
@@ -165,7 +162,7 @@
                       [href]="whatsappUrl"
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs py-2.5 px-4 rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
+                      class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs py-2.5 px-4 rounded-xl shadow-sm transition-colors flex items-center justify-center gap-2"
                     >
                       <i class="fa-brands fa-whatsapp text-base"></i>
                       <span>Contactar por WhatsApp</span>
@@ -215,7 +212,6 @@
           </section>
         </div>
 
-        <!-- Panel lateral de Reserva -->
         <aside class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 space-y-5">
           <div class="flex items-end justify-between pb-4 border-b border-slate-100">
             <div>
@@ -285,9 +281,8 @@
 
   </main>
 
-  <!-- Modal de Confirmación de Reserva -->
   @if (showConfirmModal && trip) {
-    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6 sm:p-7">
         <div class="flex items-center gap-3 mb-4">
           <div class="w-11 h-11 rounded-xl bg-[#F4F8FC] text-[#00468C] flex items-center justify-center text-lg shrink-0">

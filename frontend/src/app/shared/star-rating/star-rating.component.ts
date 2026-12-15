@@ -56,12 +56,12 @@ export class StarRatingComponent {
     this.ratingService.rateDriver(this.tripId, { score }).subscribe({
       next: (res: RatingResponse) => {
         this.isSubmitting = false;
-        this.successMessage = res.message || 'Calificacion registrada exitosamente';
+        this.successMessage = res.message || 'Calificación registrada exitosamente';
         this.rated.emit({ tripId: this.tripId, score });
       },
       error: (err: HttpErrorResponse) => {
         this.isSubmitting = false;
-        this.errorMessage = err.error?.message || 'No se pudo registrar tu calificacion.';
+        this.errorMessage = err.error?.message || 'No se pudo registrar tu calificación.';
       }
     });
   }

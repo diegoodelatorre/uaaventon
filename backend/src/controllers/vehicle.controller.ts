@@ -1,9 +1,10 @@
 import type { Request, Response } from "express";
-import jwt from "jsonwebtoken";
 import { VehicleService, VehicleError } from "../services/vehicle.service.js";
+import { AuthService } from "../services/auth.service.js";
 import type { JwtUserPayload } from "../types/express.js";
 
 const vehicleService = new VehicleService();
+const authService = new AuthService();
 
 export class VehicleController {
   constructor() {}
@@ -15,15 +16,17 @@ export class VehicleController {
         return res.status(401).json({ message: "Usuario no autenticado" });
       }
 
-      await vehicleService.registerVehicleAndUpgradeUser({
-        ...req.body,
-        user_id: user.id,
-      });
+      const { make, model, year, color, license_plate, license_number } = req.body;
 
-      const secret = process.env.JWT_SECRET;
-      if (!secret) {
-        return res.status(500).json({ message: "Error de configuración JWT" });
-      }
+      await vehicleService.registerVehicleAndUpgradeUser({
+        user_id: user.id,
+        make,
+        model,
+        year,
+        color,
+        license_plate,
+        license_number,
+      });
 
       const updatedPayload: JwtUserPayload = {
         id: user.id,
@@ -33,26 +36,29 @@ export class VehicleController {
         ...(user.last_name ? { last_name: user.last_name } : {}),
       };
 
-      const token = jwt.sign(updatedPayload, secret, { expiresIn: "24h" });
+      const token = authService.signToken(updatedPayload);
 
-      res.status(201).json({
+      return res.status(201).json({
         message: "Vehículo registrado y perfil actualizado a conductor",
         token,
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       if (error instanceof VehicleError) {
         return res.status(error.statusCode).json({ message: error.message });
       }
+
+      const dbErr = error as { name?: string; parent?: { code?: string } };
       if (
-        error?.name === "SequelizeUniqueConstraintError" ||
-        error?.parent?.code === "ER_DUP_ENTRY"
+        dbErr?.name === "SequelizeUniqueConstraintError" ||
+        dbErr?.parent?.code === "ER_DUP_ENTRY"
       ) {
         return res
-          .status(400)
+          .status(409)
           .json({ message: "Esa placa ya está registrada en el sistema" });
       }
+
       console.error("Error en registerVehicle:", error);
-      res.status(500).json({ message: "Error interno del servidor" });
+      return res.status(500).json({ message: "Error interno del servidor" });
     }
   }
 
@@ -64,10 +70,10 @@ export class VehicleController {
       }
 
       const vehicles = await vehicleService.getVehiclesByUser(userId);
-      res.status(200).json(vehicles);
+      return res.status(200).json(vehicles);
     } catch (error) {
       console.error("Error en getMyVehicles:", error);
-      res.status(500).json({ message: "Error interno del servidor" });
+      return res.status(500).json({ message: "Error interno del servidor" });
     }
   }
 }

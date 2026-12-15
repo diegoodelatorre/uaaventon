@@ -7,7 +7,6 @@
   }
 
   @if (existingScore !== null) {
-    <!-- Ya calificado: estrellas fijas -->
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-1" [attr.aria-label]="'Tu calificación: ' + existingScore + ' de 5'">
         @for (star of stars; track star) {
@@ -21,7 +20,6 @@
       <span class="text-xs font-bold text-slate-700">Tu calificación: {{ existingScore }}/5</span>
     </div>
   } @else {
-    <!-- Sin calificar: estrellas interactivas -->
     <span class="text-[10px] font-bold uppercase tracking-wider text-[#0052A5] block mb-2">
       Califica a tu conductor
     </span>

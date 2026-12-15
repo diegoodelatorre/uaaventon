@@ -1,5 +1,6 @@
 import sequelize from "../conf/db.js";
 import { Trip, TripPassenger, User, Vehicle } from "../models/index.js";
+import { checkScheduleConflict } from "../utils/scheduleConflict.util.js";
 
 export class BookingError extends Error {
   public readonly statusCode: number;
@@ -19,32 +20,31 @@ export class BookingService {
         lock: t.LOCK.UPDATE,
       });
 
-      if (!trip) {
+      if (!trip || !trip.is_enabled) {
         throw new BookingError(404, "Viaje no encontrado");
       }
 
       if (
-        !trip.is_enabled ||
         trip.status !== "scheduled" ||
         new Date(trip.departure_datetime) <= new Date()
       ) {
         throw new BookingError(
-          400,
-          "Este viaje ya no está disponible para reservas",
+          409,
+          "Este viaje ya no está disponible para reservas"
         );
       }
 
       if (trip.driver_id === userId) {
         throw new BookingError(
           403,
-          "No puedes reservar un lugar en tu propio viaje",
+          "No puedes reservar un lugar en tu propio viaje"
         );
       }
 
       if (trip.available_seats <= 0) {
         throw new BookingError(
           409,
-          "Viaje lleno: ya no hay asientos disponibles",
+          "Viaje lleno: ya no hay asientos disponibles"
         );
       }
 
@@ -53,25 +53,35 @@ export class BookingService {
         transaction: t,
       });
 
-      if (existingBooking) {
-        if (existingBooking.request_status === "accepted") {
-          throw new BookingError(
-            409,
-            "Ya tienes un asiento reservado en este viaje",
-          );
-        }
+      if (existingBooking?.request_status === "accepted") {
+        throw new BookingError(
+          409,
+          "Ya tienes un asiento reservado en este viaje"
+        );
+      }
 
-        if (existingBooking.request_status === "canceled") {
-          await existingBooking.update(
-            { request_status: "accepted", is_enabled: true },
-            { transaction: t },
-          );
-        } else {
-          await existingBooking.update(
-            { request_status: "accepted", is_enabled: true },
-            { transaction: t },
-          );
-        }
+      const conflict = await checkScheduleConflict(
+        userId,
+        trip.departure_datetime,
+        { transaction: t, excludeTripId: tripId }
+      );
+
+      if (conflict.hasConflict) {
+        const detail =
+          conflict.role === "driver"
+            ? "un viaje publicado"
+            : "una reserva activa";
+        throw new BookingError(
+          409,
+          `Conflicto de horario: ya tienes ${detail} dentro de un rango de 20 minutos respecto a la salida de este viaje.`
+        );
+      }
+
+      if (existingBooking) {
+        await existingBooking.update(
+          { request_status: "accepted", is_enabled: true },
+          { transaction: t }
+        );
       } else {
         await TripPassenger.create(
           {
@@ -79,7 +89,7 @@ export class BookingService {
             user_id: userId,
             request_status: "accepted",
           },
-          { transaction: t },
+          { transaction: t }
         );
       }
 
@@ -163,10 +173,10 @@ export class BookingService {
         lock: t.LOCK.UPDATE,
       });
 
-      if (!trip || trip.status !== "scheduled") {
+      if (!trip || !trip.is_enabled || trip.status !== "scheduled") {
         throw new BookingError(
-          400,
-          "No puedes cancelar una reserva de un viaje que ya inició, finalizó o fue cancelado",
+          409,
+          "No puedes cancelar una reserva de un viaje que ya inició, finalizó o fue cancelado"
         );
       }
 
@@ -175,8 +185,8 @@ export class BookingService {
 
       if (departureTime <= now) {
         throw new BookingError(
-          400,
-          "No puedes cancelar una reserva después de la hora de salida",
+          409,
+          "No puedes cancelar una reserva después de la hora de salida"
         );
       }
 
@@ -195,10 +205,12 @@ export class BookingService {
         });
 
         if (user) {
-          const newRating = Math.max(0, Number(user.passenger_rating) - 0.5);
+          const newRating = Number(
+            Math.max(0, Number(user.passenger_rating) - 0.5).toFixed(2)
+          );
           await user.update(
             { passenger_rating: newRating },
-            { transaction: t },
+            { transaction: t }
           );
         }
 
