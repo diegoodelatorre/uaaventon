@@ -12,6 +12,6 @@
 - **UC05 - Search & View Trip Details:** Filter upcoming scheduled trips with available seats by origin, destination, and date, and view route details and destination map.
 - **UC06 - Immediate Seat Booking & WhatsApp Coordination:** Book an available seat inside a row-locked transaction (enforcing ±20-minute conflict checks), unlocking direct WhatsApp contact between driver and passenger.
 - **UC07 - Trip Completion & Cancellation with 2-Hour Penalty:** Drivers can complete a trip 20+ minutes after departure; both drivers and passengers can cancel upcoming trips/bookings, incurring an automatic `-0.5` star rating penalty if canceled within 2 hours of departure.
-- **UC08 - Driver Rating:** Confirmed passengers on completed trips assign a single 1–5 star rating to the driver, recalculating `driver_rating`.
+- **UC08 - Bidirectional Rating:** Upon trip completion, confirmed passengers can rate the driver (1–5 stars) and the driver can rate each confirmed passenger (1–5 stars), independently recalculating `driver_rating` and `passenger_rating`.
 
 ![Use Cases Diagram](./img/use_cases.png)
