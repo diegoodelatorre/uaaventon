@@ -14,7 +14,7 @@ describe('UAAventón E2E - My Trips (Cancel Penalty, Complete Trip & Star Rating
     cy.clearLocalStorage();
   });
 
-  it('permite cancelar reserva con aviso de penalización, calificar viaje finalizado y finalizar viaje publicado', () => {
+  it('permite cancelar reserva con aviso de penalización, calificar viaje finalizado, finalizar viaje publicado y calificar al pasajero', () => {
     const driverToken = createMockJwt({
       id: 2,
       uaa_email: 'conductor@edu.uaa.mx',
@@ -149,6 +149,17 @@ describe('UAAventón E2E - My Trips (Cancel Penalty, Complete Trip & Star Rating
       });
     }).as('completeTrip');
 
+    cy.intercept('POST', '**/api/trips/201/rate-passenger', (req) => {
+      expect(req.body).to.deep.equal({ passenger_id: 5, score: 4 });
+      req.reply({
+        statusCode: 201,
+        body: {
+          message: 'Calificación al pasajero registrada exitosamente',
+          passenger_rating: '4.50',
+        },
+      });
+    }).as('ratePassenger');
+
     cy.visit('/my-trips', {
       onBeforeLoad(win) {
         win.localStorage.setItem('uaaventon_token', driverToken);
@@ -179,5 +190,13 @@ describe('UAAventón E2E - My Trips (Cancel Penalty, Complete Trip & Star Rating
     cy.contains('button', 'Sí, finalizar viaje').click();
     cy.wait('@completeTrip');
     cy.contains('Viaje finalizado exitosamente').should('be.visible');
+
+    // 4. Calificar al pasajero del viaje recién finalizado
+    cy.contains('Califica a Luis').should('be.visible');
+    cy.get('button[aria-label="Calificar con 4 estrellas"]').click();
+    cy.contains('button', 'Enviar calificación').click();
+    cy.wait('@ratePassenger');
+    cy.contains('Tu calificación: 4/5').should('be.visible');
+    cy.contains('4.50').should('be.visible');
   });
 });
