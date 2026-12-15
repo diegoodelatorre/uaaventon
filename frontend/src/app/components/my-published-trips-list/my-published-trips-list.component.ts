@@ -3,9 +3,15 @@ import { DatePipe, CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TripService } from '../../services/trip.service';
+import { RatingService } from '../../services/rating.service';
 import { Trip, TripPassengerItem } from '../../models/trip.model';
 import { ApiResponse } from '../../models/api-response.model';
 import { CancelResponse } from '../../models/booking.model';
+import { GivenRating } from '../../models/rating.model';
+import {
+  RatingSubmittedEvent,
+  StarRatingComponent
+} from '../../shared/star-rating/star-rating.component';
 
 type TripAction = 'complete' | 'cancel';
 type TripStatusFilter = 'all' | 'scheduled' | 'in_progress' | 'completed' | 'canceled';
@@ -13,12 +19,13 @@ type TripStatusFilter = 'all' | 'scheduled' | 'in_progress' | 'completed' | 'can
 @Component({
   selector: 'app-my-published-trips-list',
   standalone: true,
-  imports: [DatePipe, CurrencyPipe, RouterLink],
+  imports: [DatePipe, CurrencyPipe, RouterLink, StarRatingComponent],
   templateUrl: './my-published-trips-list.component.html',
   styleUrl: './my-published-trips-list.component.css'
 })
 export class MyPublishedTripsListComponent implements OnInit {
   private readonly tripService = inject(TripService);
+  private readonly ratingService = inject(RatingService);
 
   private readonly TWENTY_MINUTES_MS = 20 * 60 * 1000;
   private readonly TWO_HOURS_MS = 2 * 60 * 60 * 1000;
@@ -40,12 +47,15 @@ export class MyPublishedTripsListComponent implements OnInit {
   feedbackMessage = '';
   feedbackIsWarning = false;
 
+  ratedPassengersMap: Partial<Record<string, number>> = {};
+
   selectedTrip: Trip | null = null;
   pendingAction: TripAction | null = null;
   isProcessing = false;
 
   ngOnInit(): void {
     this.loadTrips();
+    this.loadGivenRatings();
   }
 
   get filteredTrips(): Trip[] {
@@ -71,6 +81,50 @@ export class MyPublishedTripsListComponent implements OnInit {
       return this.trips.length;
     }
     return this.trips.filter((trip) => trip.status === status).length;
+  }
+
+  private ratingKey(tripId: number, passengerId: number): string {
+    return `${tripId}:${passengerId}`;
+  }
+
+  getPassengerScore(tripId: number, passengerId: number): number | null {
+    return this.ratedPassengersMap[this.ratingKey(tripId, passengerId)] ?? null;
+  }
+
+  loadGivenRatings(): void {
+    this.ratingService.getMyGivenRatings().subscribe({
+      next: (ratings: GivenRating[]) => {
+        const map: Partial<Record<string, number>> = {};
+        for (const rating of ratings) {
+          if (typeof rating.rated_user_id === 'number') {
+            map[this.ratingKey(rating.trip_id, rating.rated_user_id)] = rating.score;
+          }
+        }
+        this.ratedPassengersMap = map;
+      },
+      error: () => {
+        this.ratedPassengersMap = {};
+      }
+    });
+  }
+
+  onPassengerRated(event: RatingSubmittedEvent): void {
+    if (typeof event.ratedUserId !== 'number') return;
+
+    this.ratedPassengersMap = {
+      ...this.ratedPassengersMap,
+      [this.ratingKey(event.tripId, event.ratedUserId)]: event.score
+    };
+
+    if (event.updatedRating) {
+      const trip = this.trips.find((t) => t.id === event.tripId);
+      const passengerItem = trip?.passengers?.find(
+        (p) => p.user_id === event.ratedUserId
+      );
+      if (passengerItem) {
+        passengerItem.passenger.passenger_rating = event.updatedRating;
+      }
+    }
   }
 
   loadTrips(): void {

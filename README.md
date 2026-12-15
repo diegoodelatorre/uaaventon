@@ -36,7 +36,7 @@ Web application built for students of the **Universidad Autónoma de Aguascalien
 7. **Trip Lifecycle, 2-Hour Cancellation Penalty & Driver Ratings:**
    - Drivers and passengers canceling within **2 hours** of departure receive an automatic **-0.5 star** rating penalty.
    - Drivers can mark a trip as `completed` at least **20 minutes** after departure.
-   - Confirmed passengers on completed trips can submit a single **1–5 star rating** for the driver, automatically recalculating `driver_rating`.
+   - Confirmed participants on completed trips can submit bidirectional **1–5 star ratings** (passengers rate the driver and drivers rate each confirmed passenger), automatically recalculating `driver_rating` and `passenger_rating` independently.
 
 ## Local Setup & Configuration
 

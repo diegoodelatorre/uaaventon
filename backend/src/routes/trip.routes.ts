@@ -2,7 +2,10 @@ import { Router } from "express";
 import { TripController } from "../controllers/trip.controller.js";
 import { RatingController } from "../controllers/rating.controller.js";
 import { publishTripValidator } from "../validators/trip.validator.js";
-import { createRatingValidator } from "../validators/rating.validator.js";
+import {
+  createRatingValidator,
+  ratePassengerValidator,
+} from "../validators/rating.validator.js";
 import { validate } from "../middlewares/validateData.js";
 import { verifyToken, requireDriver } from "../middlewares/auth.middleware.js";
 
@@ -53,6 +56,15 @@ export class TripRoutes {
       createRatingValidator,
       validate,
       ratingController.rateDriver
+    );
+
+    router.post(
+      "/:id/rate-passenger",
+      verifyToken,
+      requireDriver,
+      ratePassengerValidator,
+      validate,
+      ratingController.ratePassenger
     );
 
     return router;
